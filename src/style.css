@@ -24,4 +24,6 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #fact{width:min(400px,calc(100vw - 32px));padding:18px 26px 34px;font:inherit;text-align:center;text-wrap:balance;cursor:pointer}
 #fact b{display:block;margin-bottom:4px;font-weight:600;color:#5a1d16}
 #fact:hover{filter:brightness(1.08)}#fact:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
-#credit{position:fixed;left:16px;top:12px;max-width:300px;margin:0;font-size:14px;color:#d8b98a;text-shadow:0 1px 2px #1c151b;pointer-events:none}
+/* TMDB asks for this credit somewhere in the app; it shows above the map, only while the map is open */
+#credit{position:fixed;right:24px;bottom:268px;width:270px;margin:0;padding:8px 10px;font-size:14px;color:#d8b98a;background:#2a1a1c;pointer-events:none}
+#map[hidden]~#credit{display:none}

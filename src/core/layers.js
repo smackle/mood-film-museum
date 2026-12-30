@@ -1,5 +1,6 @@
 // The room is drawn at its true pixel size and enlarged by the browser, which is far less work.
 // Three stacked canvases: what is behind the hero, the hero, and what is in front of her.
+// Under them all, a room can show one finer picture through a hole it leaves in the back layer.
 // She sits on her own canvas so she can glide between art pixels instead of jumping a whole one.
 const HERO_W = 22, HERO_H = 36, HERO_FOOT = 33;
 
@@ -8,7 +9,7 @@ export function createLayers(parent) {
     const c = parent.appendChild(document.createElement('canvas'));
     return { c, g: c.getContext('2d'), spare: document.createElement('canvas') };
   };
-  const back = make(), hero = make(), front = make();
+  const under = parent.appendChild(document.createElement('div')), back = make(), hero = make(), front = make();
   size(hero, HERO_W, HERO_H);
 
   function size(layer, w, h) {
@@ -39,6 +40,15 @@ export function createLayers(parent) {
       place(front, left * z - shiftX, top * z - shiftY, z, ratio);
       place(hero, Math.round((footX - HERO_W / 2) * z) - shiftX, Math.round((footY - HERO_FOOT) * z) - shiftY, z, ratio);
       return [heroX, heroY];
+    },
+
+    // picture: { canvas, x, y, texel }. x, y is its corner in the painted room, texel how many screen pixels each of its pixels covers
+    showUnder(picture, camera) {
+      under.hidden = !picture;
+      if (!picture) return;
+      const { zoom: z, ratio } = camera;
+      if (under.firstChild !== picture.canvas) under.replaceChildren(picture.canvas);
+      place({ c: picture.canvas }, picture.x * z - Math.round(camera.left * z), picture.y * z - Math.round(camera.top * z), picture.texel, ratio);
     },
 
     // Add light only where a layer has something painted, so nothing is lit twice

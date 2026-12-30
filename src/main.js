@@ -127,6 +127,7 @@ function draw() {
   R(back, night, L - 2, T - 2, VW + 4, VH + 4);
   back.drawImage(room.bg, 0, 0);
   room.paintWalls(back, near, t);
+  layers.showUnder(room.under?.(camera.zoom), camera);
 
   // Everything sorted before the hero goes on the back layer, everything after her on the front one
   let g = back;
