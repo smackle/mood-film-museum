@@ -10,6 +10,11 @@
   <h1>The Little Film Museum</h1>
   <div id="game" role="img" aria-label="Museum lobby. Move with the arrow keys or W A S D, or tap the floor."></div>
   <p id="say" aria-live="polite">Walk with WASD or the arrow keys, or click the floor. Three doors wait at the back of the lobby.</p>
+  <p id="tag" hidden></p>
+  <button id="fact" type="button" aria-live="polite" hidden><b></b><span></span></button>
+  <p id="credit" hidden>Posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  <canvas id="map" role="img" aria-label="Map of this room, with a red dot where you are" hidden></canvas>
+  <button id="map-button" type="button" aria-label="Room map" aria-keyshortcuts="M" aria-expanded="false" aria-controls="map" title="Map (M)" hidden>M</button>
   <section id="gate" hidden>
     <h2>Turn on hardware acceleration</h2>
     <p>The museum needs your graphics chip to run smoothly, and this browser isn't using it.</p>

@@ -1,19 +1,41 @@
-// The hero, cats, husky and swans.
+// The hero, cats, Hachiko, swans and the rat.
 import { LINE } from '../core/iso.js';
 import { art, R, sprite, flip } from '../core/pixels.js';
 
-export const SIT = ['..A...A', '..AA.AA', '..AAAAAA', '.AEAAEAA', '.AAAnAAA', '..AAAAAA', '...CAAAAA', '..CCAAAAAA', '..CCAAAAAAA', '..CCAAAAAAA', '..CAAAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA.A', '.AAaAAAAAAAAAA', '.CC.CCaaaaAAA'];
-export const LOAF = ['..A..A', '..AAAA..AAAA', '.AAAAAAAAAAAAA', '.AeAAeAAAAAAAAA', '.AAnAAAaAAAAAAA', '..AAAAaAAAAAAAAA', '.AAAAAAAAAAAAaAA', '.CCAAAAAAAAAaAAA', '..AAAAAAAAAAAAA'];
-export const black = { A: '#35313f', a: '#211e29', C: '#4a4556', E: '#ffd84f', e: '#ffd84f', n: '#c98b8b' };
-export const orange = { A: '#e2843f', a: '#b85d2b', C: '#f7d2a0', E: '#2a1a1c', e: '#8a3f22', n: '#c4504c' };
-export const grey = { A: '#a9a5a6', a: '#827c80', C: '#d6d1cd', E: '#2a1a1c', e: '#5d585d', n: '#d08e8e' };
-export const white = { A: '#f2ebe0', a: '#cbbfb8', C: '#fff', E: '#2a1a1c', e: '#8d7f80', n: '#e39a9a' };
-export const husky = sprite(['...G....G', '...GG..GG', '...GgGGgG', '..GGGGGGGG', '..GWWGGWWG', '..GWEWWEWG', '..WWWWWWWW', '..WWWNNWWW', '...WWWWWW', '...WWPPWW....GG', '...GWWWWG...GGGG', '..GGWWWWGG..GGWG', '..GWWWWWGGG.GGWW', '..GWWWWWGGGG.GGW', '..GWWWWWGGGGGGW', '..GWWWWGGGGGGG', '..GWWGWGGGGGG', '..GWWGWWGGGGG', '..GWWGWWGGGGG', '..WWW.WWWGGGW', '..WWW.WWWWWWW'],
-  { G: '#5d6272', g: '#c98b8b', W: '#f2efe9', E: '#3b78b8', N: '#23202b', P: '#e58a8f' });
+const SIT = ['..A...A', '..AA.AA', '..AAAAAA', '.AEAAEAA', '.AAAnAAA', '..AAAAAA', '...CAAAAA', '..CCAAAAAA', '..CCAAAAAAA', '..CCAAAAAAA', '..CAAAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA.A', '.AAaAAAAAAAAAA', '.CC.CCaaaaAAA'];
+const LOAF = ['..A..A', '..AAAA..AAAA', '.AAAAAAAAAAAAA', '.AeAAeAAAAAAAAA', '.AAnAAAaAAAAAAA', '..AAAAaAAAAAAAAA', '.AAAAAAAAAAAAaAA', '.CCAAAAAAAAAaAAA', '..AAAAAAAAAAAAA'];
+const orange = { A: '#e2843f', a: '#b85d2b', C: '#f7d2a0', E: '#2a1a1c', e: '#8a3f22', n: '#c4504c' };
+const white = { A: '#f2ebe0', a: '#cbbfb8', C: '#fff', E: '#2a1a1c', e: '#8d7f80', n: '#e39a9a' };
+const CAT = ['..A..A...........A', '..AAAA..........AA', '.AEAAEA..........A', '.AAnAAAAAAAAAAAAAA', '..CCAAAAAAAAAAAAA', '...CAAAaAAAAaAAA', '...CAAAAAAAAAAAA'];
+const STEPS = [['...AA..Aa...AA..Aa', '...AA..Aa...AA..Aa', '..CC..CC...CC..CC'], ['....AaA......AaA', '....AaA......AaA', '....CCC......CCC']];
+const cat = c => {
+  const walk = STEPS.map(legs => sprite([...CAT, ...legs], c));
+  return { sit: sprite(SIT, c), loaf: sprite(LOAF, c), walk: [walk, walk.map(flip)] };   // art faces left, then right
+};
+export const snowbell = cat(white), puss = cat(orange);
+
+const DOG = { G: '#d99a56', g: '#e8b98a', W: '#fbf1e0', E: '#2a1a1c', N: '#23202b', P: '#e58a8f' };
+const DOG_SIT = ['...G....G', '...GG..GG', '...GgGGgG', '..GGGGGGGG', '..GWWGGWWG', '..GWEWWEWG', '..WWWWWWWW', '..WWWNNWWW', '...WWWWWW', '...WWPPWW....GG', '...GWWWWG...GGGG', '..GGWWWWGG..GGWG', '..GWWWWWGGG.GGWW', '..GWWWWWGGGG.GGW', '..GWWWWWGGGGGGW', '..GWWWWGGGGGGG', '..GWWGWGGGGGG', '..GWWGWWGGGGG', '..GWWGWWGGGGG', '..WWW.WWWGGGW', '..WWW.WWWWWWW'];
+// Sitting with the tail swung by some px. The tip swings furthest.
+const dogSit = swing => sprite(DOG_SIT.map((row, y) => {
+  if (y < 9 || y > 13) return row.padEnd(19);
+  const by = y < 12 ? swing : Math.round(swing / 2);
+  return row.slice(0, 11).padEnd(11 + 1 + by) + row.slice(12);
+}), DOG);
+const DOG_WALK = ['..G...G', '..GG.GG........GGG', '..GGGGGG......GGWWG', '.GWGGWGG......GW.GG', '.WEWWEWGG.....GG', 'NNWWWWWGGGGGGGGGG', '.WWWWWWGGGGGGGGGGG', '..PWWWWGGGGGGGGGGG', '....WWWWGGGGGGGGGG', '....WWWWWWWWWWGGGG'];
+const DOG_STEPS = [['....WW..GG...GG..GG', '....WW..GG...GG..GG', '...WW..WW...WW..WW', '...WW..WW...WW..WW'], ['.....WWG......GGG', '.....WWG......GGG', '.....WWW......WWW', '.....WWW......WWW']];
+const dogWalk = DOG_STEPS.map(legs => sprite([...DOG_WALK, ...legs], DOG));
+export const dog = { sit: [0, 1, 2, 1, 0, -1].map(dogSit), walk: [dogWalk, dogWalk.map(flip)] };
 const swanPal = { W: '#fbf8f0', w: '#c9cbd3', O: '#f0913a', E: '#23202b', K: '#23202b' };
 const swanTop = ['...WWW', '..WWWWW', 'OOWEWWW', 'OOKWWWW', '....WWW', '.....WW', '....WWW', '...WWW', '...WWW....ww', '...WWWWWWWWWWw', '..WWWWwWWWWWWWW', '..WWWWWwwWWWWw', '..WWWWWWWwwWw', '...WWWWWWWWw', '....wwwwwww'];
 const swanF = [['.....O..O', '.....O..O', '....OO.OO'], ['.....O..O', '....OO..O', '.......OO']].map(l => sprite([...swanTop, ...l], swanPal));
 export const swans = [swanF, swanF.map(flip)];
+
+// A little rat in a chef's hat
+const ratF = [['...o..o...o', '..........'], ['..o....o.o', '..........']].map(([legs]) => sprite(
+  ['...HHH', '..HHHHH', '...HHH', '..PPAA', '.AAPAAAAAA', 'AEAAAAAAAAA..T', 'NAAAAAAAAAAA..T', '..CCAAAAAAAATTT', legs],
+  { H: '#fff8ea', A: '#7f8aa3', C: '#c3cad8', P: '#f0a8a8', E: '#1c1a2a', N: '#f08a94', T: '#e59a9a', o: '#e59a9a' }));
+export const rat = [ratF, ratF.map(flip)];
 
 // The hero: dark hair fading to red, ladybug earrings, Twin Peaks tee with a flower, long black skirt, boots.
 // 'o' is her outline, drawn by hand so it also separates hair, arms and shirt.

@@ -12,3 +12,16 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gate button:focus-visible{outline:3px solid #fff0c8;outline-offset:3px}
 #say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;
   text-align:center;text-wrap:balance;background:#2a1a1c;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;pointer-events:none}
+#map-button{position:fixed;right:24px;bottom:24px;width:56px;height:56px;padding:0;font:600 36px/1 "Pixelify Sans",ui-monospace,monospace;
+  color:#f3c65f;background:#2a1a1c;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;cursor:pointer}
+#map-button:hover,#map-button[aria-expanded=true]{color:#2a1a1c;background:#f3c65f}
+#map-button:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
+#map{position:fixed;right:24px;bottom:95px;width:270px;height:158px;image-rendering:pixelated;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;pointer-events:none}
+/* the ragged paper behind these is drawn in core/bubbles.js; its pointer fills the extra 16px of padding */
+#tag,#fact{position:fixed;left:0;top:0;margin:0;color:#2a1a1c;background:0 0/100% 100% no-repeat;border:0;image-rendering:pixelated}
+#tag{padding:10px 20px 26px;white-space:nowrap;pointer-events:none}
+#tag.below{padding:26px 20px 10px}
+#fact{width:min(400px,calc(100vw - 32px));padding:18px 26px 34px;font:inherit;text-align:center;text-wrap:balance;cursor:pointer}
+#fact b{display:block;margin-bottom:4px;font-weight:600;color:#5a1d16}
+#fact:hover{filter:brightness(1.08)}#fact:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
+#credit{position:fixed;left:16px;top:12px;max-width:300px;margin:0;font-size:14px;color:#d8b98a;text-shadow:0 1px 2px #1c151b;pointer-events:none}

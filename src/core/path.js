@@ -2,8 +2,7 @@
 import { W } from './iso.js';
 import { canOccupy } from './collision.js';
 
-const STEP = .25, COLS = Math.round(W / STEP);
-const at = i => ({ x: (i % COLS) * STEP, y: Math.floor(i / COLS) * STEP });
+const STEP = .25;
 
 // Flood out from the player on a quarter-tile grid, then cut corners where the line is clear.
 // Returns the points to walk through; if the spot is blocked, it ends as near as he can get.
@@ -14,6 +13,7 @@ export function findPath(player, to, obstacles) {
 }
 
 function search(player, to, obstacles, radius) {
+  const COLS = Math.round(W / STEP), at = i => ({ x: (i % COLS) * STEP, y: Math.floor(i / COLS) * STEP });
   const free = p => canOccupy(p.x, p.y, { radius }, obstacles);
   const clear = (a, b) => {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .04);
