@@ -1,9 +1,17 @@
 // The room grid and how it maps to the screen.
 
-export const W = 17, D = 17, WALL = 96;                // floor size in tiles, wall height in px
+export const WALL = 96;                                // wall height in px
 export const EXT = 10, UP = 150;                       // how far the shadowy surroundings reach (tiles, px)
-export const OX = (D + EXT) * 16, OY = WALL + UP;      // back corner of the room on the painted layer
-export const CW = (W + D + EXT * 2) * 16, CH = OY + (W + D + EXT * 2) * 8;
+export const OY = WALL + UP;                           // back corner of the room on the painted layer, with OX
+export let W, D, OX, CW, CH;                           // floor size in tiles, corner, painted layer size
+
+// Switch every measurement to another room. Call it before painting or showing that room.
+export function useRoomSize(w, d) {
+  W = w; D = d;
+  OX = (D + EXT) * 16;
+  CW = (W + D + EXT * 2) * 16; CH = OY + (W + D + EXT * 2) * 8;
+}
+useRoomSize(17, 17);                                   // the lobby
 export const LINE = '#2a1a1c';
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

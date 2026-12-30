@@ -95,13 +95,21 @@ export const clock = art(16, 25, g => {                 // the cuckoo clock from
 });
 export const catPic = art(14, 16, g => { R(g, LINE, 0, 0, 14, 16); R(g, '#e9d6b0', 1, 1, 12, 14); R(g, '#c67a45', 3, 3, 8, 10);
   R(g, '#f3d7a5', 4, 7, 6, 5); R(g, '#f3d7a5', 4, 5, 2, 2); R(g, '#f3d7a5', 8, 5, 2, 2); R(g, LINE, 5, 8); R(g, LINE, 8, 8); R(g, '#a23a3c', 6, 10, 2, 1); });
-export const windowArt = art(36, 48, g => {
+const arched = (glass, view) => art(36, 48, g => {
   const arch = (c, n) => { disc(g, c, 18, 18, 17 - n); R(g, c, 1 + n, 18, 35 - n * 2, 30 - n); };
-  arch(LINE, 0); arch('#9c8a80', 1); arch('#6e5f5c', 3); arch('#8ed1ea', 4);
-  g.globalCompositeOperation = 'source-atop';
+  arch(LINE, 0); arch('#9c8a80', 1); arch('#6e5f5c', 3);
+  g.drawImage(art(36, 48, p => {                 // the view, kept inside the glass
+    disc(p, glass, 18, 18, 13); R(p, glass, 5, 18, 27, 26);
+    p.globalCompositeOperation = 'source-atop'; view(p);
+  }), 0, 0);
+  R(g, '#b3a298', 0, 45, 36, 3);
+});
+export const windowArt = arched('#8ed1ea', g => {       // the garden, through leaded glass
   disc(g, '#c9ecf2', 12, 18, 5); R(g, '#c9ecf2', 8, 19, 16, 4);
   for (const [x, y, r] of [[9, 40, 7], [18, 43, 8], [28, 38, 8]]) { disc(g, '#4c8a44', x, y, r); disc(g, '#74b553', x - 1, y - 2, r - 3); }
-  g.globalCompositeOperation = 'source-over';
   for (const x of [12, 18, 24]) R(g, '#4a332d', x, 5, 1, 41); for (const y of [15, 25, 35]) R(g, '#4a332d', 5, y, 27, 1);
-  R(g, '#b3a298', 0, 45, 36, 3);
+});
+export const skyWindow = arched('#4a9ad8', g => {       // one big pane of open sky, for the house from Up
+  R(g, '#3a82c6', 5, 4, 27, 12); R(g, '#6bb2e4', 5, 32, 27, 13);
+  for (const [x, y, r] of [[7, 44, 5], [14, 47, 5], [29, 41, 6], [23, 46, 4]]) { disc(g, '#cfe4f4', x, y + 1, r); disc(g, '#ffffff', x, y, r - 1); }
 });

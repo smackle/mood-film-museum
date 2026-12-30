@@ -36,6 +36,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Without the key, or if TMDB is down, the site still deploys with the last saved list or the drawn posters
+      - name: Fetch film posters
+        run: npm run posters
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+
       - name: Build
         run: npm run build
 

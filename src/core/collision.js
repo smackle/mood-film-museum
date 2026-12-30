@@ -1,11 +1,12 @@
 import { W, D } from './iso.js';
 
-export const ROOM_BOUNDS = {
+// Worked out on demand, because rooms differ in size.
+export const roomBounds = () => ({
   minX: 0.06,
   maxX: W - 0.06,
   minY: 0.06,
   maxY: D - 0.06
-};
+});
 
 function circleHitsRect(x, y, radius, obstacle) {
   const nearestX = Math.max(
@@ -26,7 +27,7 @@ function circleHitsRect(x, y, radius, obstacle) {
 
 export function canOccupy(x, y, player, obstacles) {
   const { radius } = player;
-  const bounds = ROOM_BOUNDS;
+  const bounds = roomBounds();
 
   // Keep player inside the room
   if (
