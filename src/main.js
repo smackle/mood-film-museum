@@ -7,6 +7,8 @@ import { night } from './core/shell.js';
 import { hero, walk, blink, WALK_POSES } from './lobby/characters.js';
 import { lobby } from './lobby/room.js';
 import { createWarmRoom } from './warm/room.js';
+import { createRainyRoom } from './rainy/room.js';
+import { createColdRoom } from './cold/room.js';
 import { moveWithCollisions } from './core/collision.js';
 import { createRenderQueue } from './core/depth.js';
 import { createLayers } from './core/layers.js';
@@ -19,7 +21,7 @@ import './style.css';
 const view = document.getElementById('game'), say = document.getElementById('say');
 const me = { x: 9.3, y: 14.4, dir: 'back', walk: 0, moving: false, radius: .24 };
 // Each room keeps its own clock, which stops while she is somewhere else
-const rooms = { lobby }, create = { warm: createWarmRoom };
+const rooms = { lobby }, create = { warm: createWarmRoom, rainy: createRainyRoom, cold: createColdRoom };
 let room = lobby, leaving = null;    // leaving: the room she is on her way to
 const keys = new Set();
 let goal = null, path = [], near = null;
@@ -143,6 +145,7 @@ function draw() {
 
   if (!calm) room.air(front, t);
   front.globalAlpha = 1;
+  room.mood?.(front, me, camera);                // a tint or darkness over everything
   if (goal) { const e = path[path.length - 1] || goal, [x, y] = iso(e.x, e.y); for (const [a, b, w] of [[-3, 0, 2], [2, 0, 2], [0, -2, 1], [0, 2, 1]]) R(front, '#ffe59a', x + a, y + b, w); }
 }
 

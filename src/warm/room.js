@@ -4,13 +4,14 @@ import { W, D, WALL, OX, OY, CW, CH, calm, iso, hash, useRoomSize } from '../cor
 import { art, R, poly, box, slant, flip, onRight, onLeft } from '../core/pixels.js';
 import { night, floor, mat, tallWall } from '../core/shell.js';
 import { createFurnisher, obstaclesOf } from '../core/furnish.js';
+import { sideRoom, frontWalls } from '../core/side-room.js';
 import { WOOD, sconce } from '../lobby/wall-art.js';
 import { stone, hearth, FIRE } from '../lobby/furniture-art.js';
 import { glow, lampGlow } from '../lobby/light.js';
 import { wallpaper, beam, sunset, garland, BULBS, bulbAt } from './wall-art.js';
 import { fence, threeFriends, guitar, grin } from './posters.js';
 
-const SIZE = [24, 24], MID = 12;
+const SIZE = [24, 24];
 const BEAMS = [96, 192, 288], LEFT_BAYS = [48, 144, 240, 336], RIGHT_BAYS = [48, 144, 336];   // distance along a wall, in px
 const LEFT_POSTERS = { 144: grin, 336: guitar }, RIGHT_POSTERS = { 144: threeFriends, 336: fence };   // the other bays get windows
 const SUNNY = LEFT_BAYS.filter(u => !LEFT_POSTERS[u]);   // windows that light the floor
@@ -58,14 +59,7 @@ function furnish({ thing }) {
     box(g, HEARTH - .15, 0, 34, 3.7, 1.25, 4, { t: '#b8713f', l: '#94532f', r: '#6b3520' });
   }, { anim: (g, t) => { const [x, y] = iso(HEARTH, 1.1); g.drawImage(flames[calm ? 0 : Math.floor(t * 8) % 4], x + 16, y + 7 - FIRE[0].height); } });
 
-  // low front walls, cut away so the room stays visible, with a gap for the way out
-  const LOW = { t: '#b8713f', l: '#4a2c25', r: '#3c231f' }, edge = { noShadow: 1 };
-  thing(0, D, GAP[0], .35, g => box(g, 0, D, 0, GAP[0], .35, 10, LOW), edge);
-  thing(GAP[1], D, W - GAP[1], .35, g => box(g, GAP[1], D, 0, W - GAP[1], .35, 10, LOW), edge);
-  thing(W, 0, .35, D + .35, g => box(g, W, 0, 0, .35, D + .35, 10, LOW), edge);
-  for (const x of [GAP[0] - .1, GAP[1] - .2]) thing(x, D - .05, .4, .45, g => {
-    box(g, x, D - .05, 0, .4, .45, 20, WOOD); box(g, x - .05, D - .1, 20, .5, .55, 3, { t: '#f3c65f', l: '#c98b3c', r: '#8f5c2c' });
-  }, edge);
+  frontWalls(thing, GAP, { wall: { t: '#b8713f', l: '#4a2c25', r: '#3c231f' }, post: WOOD, cap: { t: '#f3c65f', l: '#c98b3c', r: '#8f5c2c' } });
 }
 
 // Painted the first time she walks in, so the lobby still loads quickly.
@@ -81,18 +75,9 @@ export function createWarmRoom() {
     Array.from({ length: BULBS }, (_, i) => { const [x, y] = bulbAt(i), along = dir > 0 ? u - 44 + x : u + 44 - x;
       return [OX + dir * along, OY + (along >> 1) - 74 - 18 + y + 2]; }));
 
-  return {
-    size: SIZE, bg, things: furnisher.things, obstacles: obstaclesOf(furnisher.things), rugs: RUGS,
-    label: 'The Warm room. Move with the arrow keys or W A S D, or tap the floor.',
+  return sideRoom('Warm', SIZE, {
+    bg, things: furnisher.things, obstacles: obstaclesOf(furnisher.things), rugs: RUGS,
     hello: 'The Warm room. Come in and get cosy.',
-    arrive: { lobby: [MID, D - 2.4, 'back'] },
-    pets: [], update() {}, names: () => [], facts: [], hover: () => null,
-    doors: [{
-      to: 'lobby', say: 'Press E to go back to the lobby.', mark: [MID, SIZE[1], '#ffd071'],
-      near: p => Math.abs(p.x - MID) < 3 && p.y > SIZE[1] - 2
-    }],
-    pick: () => null,
-    paintWalls() {},
 
     lights(g, t) {
       for (const [x, y] of lamps) g.drawImage(lampGlow, x - 30, y - 30);
@@ -108,5 +93,5 @@ export function createWarmRoom() {
         g.globalAlpha = .25 + .25 * Math.sin(t + i * 2); R(g, '#ffe0a0', sx + Math.round(Math.sin(t * .5 + i) * 4), sy);
       }
     }
-  };
+  });
 }

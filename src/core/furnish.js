@@ -11,15 +11,15 @@ function crop(c, left, top) {                    // keep only the painted part
   return { img: art(x2 - x1 + 1, y2 - y1 + 1, g => g.drawImage(c, -x1, -y1)), cx: x1 + left, cy: y1 + top };
 }
 
-// bg is the room's painted floor, which receives the shadows.
+// bg is the room's painted floor, which receives the shadows, in the colour shadow.
 // Options: raw (no outline), noShadow, soft (can be walked over), anim(g, t) (drawn on top every frame)
-export function createFurnisher(bg) {
+export function createFurnisher(bg, shadow = '#2a1218') {
   const things = [];
   function thing(x, y, w, d, fn, o = {}) {
     const left = iso(x, y + d)[0] - SIDE, right = iso(x + w, y)[0] + SIDE, top = iso(x, y)[1] - ABOVE, bottom = iso(x + w, y + d)[1] + BELOW;
     const c = art(right - left, bottom - top, g => { g.translate(-left, -top); fn(g); g.setTransform(1, 0, 0, 1, 0, 0); });
     if (!o.raw) outline(c);
-    if (!o.noShadow) { const b = bg.getContext('2d'); b.globalAlpha = .3; poly(b, [iso(x - .1, y), iso(x + w, y), iso(x + w, y + d + .3), iso(x - .1, y + d + .3)], '#2a1218'); b.globalAlpha = 1; }
+    if (!o.noShadow) { const b = bg.getContext('2d'); b.globalAlpha = .3; poly(b, [iso(x - .1, y), iso(x + w, y), iso(x + w, y + d + .3), iso(x - .1, y + d + .3)], shadow); b.globalAlpha = 1; }
     things.push({ x, y, x2: x + w, y2: y + d, ...crop(c, left, top), solid: !o.soft, anim: o.anim });
   }
   return { things, thing };

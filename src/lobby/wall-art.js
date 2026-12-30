@@ -28,13 +28,13 @@ export const sign = art(textW('THE LITTLE FILM MUSEUM') + 13, 15, (g, w, h) => {
 
 export const DOORS = [
   { u: 28, name: 'WARM', c: ['#8f2f2b', '#b04437', '#6b2023'], f: ['#b0713d', '#d79a55', '#764023'], glow: '#ffb35a', say: 'Warm: comfort films, sunsets and happy endings.' },
-  { u: 82, name: 'COLD', c: ['#46587f', '#6076a0', '#33405f'], f: ['#7488a3', '#a3b5c8', '#495a76'], glow: '#8fd0ff', say: 'Cold: noir, winter and quiet heartbreak.' },
-  { u: 136, name: 'FUZZY', c: ['#643f74', '#82548f', '#482c57'], f: ['#8c5b8e', '#b983b4', '#5c3862'], glow: '#eaa0ff', say: 'Fuzzy: animals, animation and soft edges.' }
+  { u: 82, name: 'RAINY', c: ['#3f5a78', '#557595', '#2c4059'], f: ['#6d8096', '#9bb0c4', '#46566a'], glow: '#7fb2e6', say: 'Rainy: grey skies, long goodbyes and quiet heartbreak.' },
+  { u: 136, name: 'COLD', c: ['#2b3234', '#465254', '#171c1e'], f: ['#566463', '#8ba09c', '#333d3d'], glow: '#9fe6c8', say: 'Cold: horror, haunted houses and things in the dark.' }
 ];
 const ICONS = [
   ['...#...', '#.....#', '..###..', '..###..', '..###..', '#.....#', '...#...'],
-  ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'],
-  ['..#.#..', '..#.#..', '#.....#', '#.###.#', '..####.', '.#####.', '..#.#..']
+  ['..###..', '.#####.', '#######', '.......', '#..#..#', '.#..#..', '.......'],
+  ['.#####.', '#######', '#..#..#', '#######', '.##.##.', '.#####.', '.#.#.#.']
 ];
 const doorArt = (d, i, open) => art(36, 70, (g, w, h) => {
   const [m, hi, lo] = d.f;
