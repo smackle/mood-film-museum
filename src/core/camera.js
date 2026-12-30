@@ -3,7 +3,7 @@ import { W, D, OX, OY, calm } from './iso.js';
 
 // Roughly how many art pixels fit on screen. Lower numbers zoom in.
 const VIEW_HEIGHT = 195, VIEW_WIDTH = 200;
-// How quickly the camera catches up with him. Higher is tighter.
+// How quickly the camera catches up with her. Higher is tighter.
 const FOLLOW = 10;
 
 export function createCamera() {
