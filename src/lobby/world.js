@@ -1,231 +1,60 @@
+// The room itself: floor, rugs and walls, painted once.
+import { W, D, WALL, EXT, UP, OX, OY, CW, CH, iso, unIso, hash } from '../core/iso.js';
+import { art, R, poly, onRight, onLeft, flip } from '../core/pixels.js';
+import { wall, sign, sconce, posters, spot, clock, catPic, windowArt } from './wall-art.js';
 
-const COLS = 10;
-const ROWS = 7;
-const TILE_W = 32;
-const TILE_H = 16;
-const WALL_H = 44;
-const EDGE_H = 8;
-
-const ORIGIN_X = 144;
-const ORIGIN_Y = 26;
-
-export function project(x, y) {
-  return {
-    x: ORIGIN_X + (x - y) * TILE_W / 2,
-    y: ORIGIN_Y + (x + y) * TILE_H / 2
-  };
-}
-
-function polygon(ctx, points, fill, stroke = null) {
-  ctx.beginPath();
-  ctx.moveTo(points[0].x, points[0].y);
-
-  for (const p of points.slice(1)) {
-    ctx.lineTo(p.x, p.y);
-  }
-
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-}
-
-function drawPlatform(ctx) {
-  const left = project(0, ROWS);
-  const right = project(COLS, ROWS);
-  const farRight = project(COLS, 0);
-
-  // Front-left raised wooden edge
-  polygon(ctx, [
-    left,
-    right,
-    { x: right.x, y: right.y + EDGE_H },
-    { x: left.x, y: left.y + EDGE_H }
-  ], '#68412f', '#392820');
-
-  // Front-right raised wooden edge
-  polygon(ctx, [
-    farRight,
-    right,
-    { x: right.x, y: right.y + EDGE_H },
-    { x: farRight.x, y: farRight.y + EDGE_H }
-  ], '#805037', '#392820');
-
-  // Wooden trim
-  polygon(ctx, [
-    left,
-    right,
-    farRight,
-    project(0, 0)
-  ], '#b8875d', '#4d3329');
-}
-
-function drawFloor(ctx) {
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const p = project(x, y);
-
-      polygon(ctx, [
-        p,
-        { x: p.x + TILE_W / 2, y: p.y + TILE_H / 2 },
-        { x: p.x, y: p.y + TILE_H },
-        { x: p.x - TILE_W / 2, y: p.y + TILE_H / 2 }
-      ],
-      (x + y) % 2 === 0 ? '#bd8b5d' : '#aa7950',
-      '#76513b');
-    }
-  }
-
-  // Floor perimeter
-  const corners = [
-    project(0, 0),
-    project(COLS, 0),
-    project(COLS, ROWS),
-    project(0, ROWS)
-  ];
-
-  ctx.strokeStyle = '#56392b';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  corners.forEach((p, i) => {
-    if (i === 0) ctx.moveTo(p.x, p.y);
-    else ctx.lineTo(p.x, p.y);
+// Past the lit lobby, the floor and walls carry on in shadow, so there is never an empty void.
+export const NIGHT = [28, 21, 27], night = `rgb(${NIGHT})`;
+const dim = (hex, t) => `rgb(${NIGHT.map((n, i) => Math.round(parseInt(hex.substr(1 + i * 2, 2), 16) * (1 - t) + n * t))})`;
+const PLANK = ['#a4673c', '#9a5e36', '#ac7044', '#925730'];
+const tallWall = (len, base, seed) => art((len + EXT) * 16, WALL + UP, (g, w, h) => {
+  R(g, '#5a3a2e', 0, 0, w, UP);
+  for (let x = 0; x < w; x += 48) { R(g, '#6e4835', x, 0, 6, UP); R(g, '#452b25', x + 6, 0, 2, UP); }
+  R(g, '#6e4835', 0, UP - 46, w, 5); R(g, '#452b25', 0, UP - 41, w, 2);
+  for (let y = 0; y < UP; y += 10) { g.globalAlpha = Math.min(1, .35 + (UP - y) / 130); R(g, night, 0, UP - ((UP - y) | 0), w, 10); }
+  g.globalAlpha = 1; g.drawImage(wall(w, base, seed), 0, UP);
+  const a = len * 16; for (let u = a; u < w; u += 8) { g.globalAlpha = Math.min(1, .6 + (u - a) / 260); R(g, night, u, 0, 8, h); }
+  g.globalAlpha = 1;
+});
+export const bg = art(CW, CH, g => {
+  R(g, night, 0, 0, CW, CH);
+  poly(g, [iso(0, 0), iso(W + EXT, 0), iso(W + EXT, D + EXT), iso(0, D + EXT)], (sx, sy) => {
+    const k = 2 * (sy - OY) - (sx - OX), row = Math.floor(k / 16), [x, y] = unIso(sx, sy);
+    const off = hash(row, 7) * 4, seg = Math.floor((x + off) / 4);
+    let c = PLANK[Math.floor(hash(seg, row) * 4)];
+    if (((k % 16) + 16) % 16 < 2 || (x + off) % 4 < .07) c = '#744126';
+    else if (hash(Math.floor(x * 2.5), k) > .93) c = '#87502d';
+    const out = Math.max(x - W, y - D);
+    return out <= 0 ? c : dim(c, Math.min(1, .62 + Math.floor(out * 1.5) * .035));
   });
-  ctx.closePath();
-  ctx.stroke();
-}
-
-function drawWalls(ctx) {
-  const a = project(0, 0);
-  const b = project(COLS, 0);
-  const c = project(0, ROWS);
-
-  // Back wall
-  polygon(ctx, [
-    a,
-    b,
-    { x: b.x, y: b.y - WALL_H },
-    { x: a.x, y: a.y - WALL_H }
-  ], '#8c6048', '#392a26');
-
-  // Left wall
-  polygon(ctx, [
-    a,
-    c,
-    { x: c.x, y: c.y - WALL_H },
-    { x: a.x, y: a.y - WALL_H }
-  ], '#b18a68', '#392a26');
-
-  // Back wall wooden panels
-  for (let i = 1; i < COLS; i++) {
-    const p = project(i, 0);
-
-    ctx.strokeStyle = '#a87956';
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y - WALL_H);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-  }
-
-  // Left wall panels
-  for (let i = 1; i < ROWS; i++) {
-    const p = project(0, i);
-
-    ctx.strokeStyle = '#c19a75';
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y - WALL_H);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-  }
-
-  // Wall caps
-  ctx.strokeStyle = '#d2a477';
-  ctx.lineWidth = 3;
-
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y - WALL_H);
-  ctx.lineTo(b.x, b.y - WALL_H);
-  ctx.moveTo(a.x, a.y - WALL_H);
-  ctx.lineTo(c.x, c.y - WALL_H);
-  ctx.stroke();
-}
-
-function drawDoor(ctx, worldX, color, label) {
-  const p = project(worldX, 0);
-
-  const x = Math.round(p.x - 9);
-  const bottom = Math.round(p.y - 2);
-  const top = bottom - 32;
-
-  // Outer frame
-  ctx.fillStyle = '#392820';
-  ctx.fillRect(x - 2, top - 2, 22, 36);
-
-  ctx.fillStyle = '#d2a06b';
-  ctx.fillRect(x, top, 18, 32);
-
-  // Door panels
-  ctx.fillStyle = color;
-  ctx.fillRect(x + 2, top + 2, 14, 28);
-
-  ctx.fillStyle = '#ffffff22';
-  ctx.fillRect(x + 4, top + 4, 10, 8);
-
-  ctx.fillStyle = '#56392c';
-  ctx.fillRect(x + 4, top + 16, 10, 11);
-
-  // Door handle
-  ctx.fillStyle = '#f5d48b';
-  ctx.fillRect(x + 13, top + 16, 2, 2);
-
-  // Label
-  ctx.fillStyle = '#f3d9ae';
-  ctx.font = '4px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, x + 9, top - 3);
-}
-
-function drawPoster(ctx, worldY, color) {
-  const p = project(0, worldY);
-  const x = Math.round(p.x - 7);
-  const y = Math.round(p.y - 27);
-
-  ctx.fillStyle = '#493127';
-  ctx.fillRect(x - 2, y - 2, 18, 23);
-
-  ctx.fillStyle = '#e6c99a';
-  ctx.fillRect(x, y, 14, 19);
-
-  ctx.fillStyle = color;
-  ctx.fillRect(x + 2, y + 2, 10, 11);
-
-  ctx.fillStyle = '#72513c';
-  ctx.fillRect(x + 3, y + 15, 8, 1);
-  ctx.fillRect(x + 4, y + 17, 6, 1);
-}
-
-export function drawWorld(ctx) {
-  ctx.imageSmoothingEnabled = false;
-
-  ctx.fillStyle = '#29232a';
-  ctx.fillRect(0, 0, 320, 180);
-
-  drawPlatform(ctx);
-  drawWalls(ctx);
-  drawFloor(ctx);
-
-  // Three mood doors
-  drawDoor(ctx, 2.2, '#a96b42', 'WARM');
-  drawDoor(ctx, 5.1, '#577d91', 'COLD');
-  drawDoor(ctx, 8.0, '#88719e', 'FUZZY');
-
-  // Movie posters on the left wall
-  drawPoster(ctx, 1.5, '#b76d4f');
-  drawPoster(ctx, 3.5, '#647e8e');
-  drawPoster(ctx, 5.5, '#a58b61');
-}
+  const mat = (x, y, w, d, c) => poly(g, [iso(x, y), iso(x + w, y), iso(x + w, y + d), iso(x, y + d)], (sx, sy) => {
+    const [a, b] = unIso(sx + .5, sy + .5), e = Math.min(a - x, x + w - a, b - y, y + d - b);
+    if (e < .12) return c[2]; if (e < .3) return c[1]; if (e < .42) return c[2]; if (e < .56) return c[0]; if (e < .64) return c[1];
+    const p = Math.abs(((a * 2) % 2) - 1) + Math.abs(((b * 2) % 2) - 1);
+    return p < .3 ? c[1] : p > .85 && p < 1.05 ? c[3] : c[0];
+  });
+  mat(5.2, 3.6, 6.8, 5.6, ['#94282f', '#d59a55', '#681b27', '#b5443c']);
+  mat(13.9, 3.2, 2.6, 2.6, ['#a92f35', '#e0a94f', '#6b1c28', '#a92f35']);
+  mat(1.8, 10, 4.6, 3.2, ['#2f5a5c', '#d8c096', '#1f3d42', '#41777a']);
+  mat(8, 15.4, 2.6, 1.6, ['#6f7a45', '#d8c096', '#4a5533', '#879457']);
+  // rug fringe
+  for (let i = 0; i < 90; i += 3) { const [a, b] = iso(5.2 + (i / 16), 9.2); if (i < 6.8 * 16) R(g, '#d8c096', a, b, 1, 3); }
+  // daylight falling through the poster-wall window
+  g.globalAlpha = .13; poly(g, [iso(0, 14.1), iso(0, 16), iso(4.6, 16.9), iso(4.6, 15)], '#fff0c0'); g.globalAlpha = 1;
+  // spilled popcorn by the cart
+  for (let i = 0; i < 16; i++) { const [a, b] = iso(4.4 + hash(i, 4) * 2.4, 15.5 + hash(i, 5) * 1); R(g, '#8a5a35', a, b + 1, 2); R(g, i % 3 ? '#fff0b8' : '#f3c65f', a, b, 2); }
+  // a loose end of yarn, and a strip of film that got away from the desk
+  for (let i = 0; i < 34; i++) { const [a, b] = iso(2.9 + i * .035, 8.3 + Math.sin(i / 4) * .25); R(g, '#ec7f98', a, b); }
+  for (let i = 0; i < 40; i++) { const [a, b] = iso(10.2 + i * .05, 14.9 + Math.sin(i / 7) * .3); R(g, '#2e2023', a, b, 2, 4); if (i % 3 === 0) R(g, '#d8c096', a, b + 1, 1, 2); }
+  onRight(g, tallWall(W, ['#ddb98a', '#cfa676', '#b98d60'], 5), 0, 0);
+  onLeft(g, flip(tallWall(D, ['#ecd0a0', '#dfbd8b', '#c89f6f'], 9)), 0, 0);
+  R(g, '#7a4329', OX - 1, OY - WALL, 2, WALL);
+  onRight(g, sign, 32, 76);
+  for (const u of [17, 68, 122, 175]) onRight(g, sconce, u + 1, 34);
+  onRight(g, windowArt, 200, 40); onRight(g, clock, 183, 56);
+  onLeft(g, catPic, 4, 68);
+  posters.forEach((p, i) => { onLeft(g, p, 66 + i * 31, 34); onLeft(g, spot, 74 + i * 31, 80); });
+  [[168, 66], [186, 60], [204, 66]].forEach(([u, z]) => onLeft(g, catPic, u, z));
+  onLeft(g, windowArt, 224, 34);
+  g.globalAlpha = .28; poly(g, [iso(0, 0), iso(W, 0), iso(W, .35), iso(.35, .35), iso(.35, D), iso(0, D)], '#2a1218'); g.globalAlpha = 1;
+});

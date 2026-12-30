@@ -1,11 +1,26 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Little Film Museum</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
+</head>
 <body>
-  <div id="app">
-    <h1>THE LITTLE FILM MUSEUM</h1>
-    <canvas id="game" width="320" height="180"></canvas>
-    <div class="hints">
-      MOVE: WASD / ARROW KEYS
-    </div>
-  </div>
+  <h1>The Little Film Museum</h1>
+  <div id="game" role="img" aria-label="Museum lobby. Move with the arrow keys or W A S D, or tap the floor."></div>
+  <p id="say" aria-live="polite">Walk with WASD or the arrow keys, or click the floor. Three doors wait at the back of the lobby.</p>
+  <section id="gate" hidden>
+    <h2>Turn on hardware acceleration</h2>
+    <p>The museum needs your graphics chip to run smoothly, and this browser isn't using it.</p>
+    <ul>
+      <li><b>Chrome:</b> Settings, System, then turn on “Use graphics acceleration when available”.</li>
+      <li><b>Edge:</b> Settings, System and performance, then turn on “Use graphics acceleration when available”.</li>
+      <li><b>Firefox:</b> Settings, General, Performance, then tick “Use hardware acceleration when available”.</li>
+    </ul>
+    <p>Restart the browser afterwards. If it is already on, update your graphics driver.</p>
+    <button id="retry" type="button">Try again</button>
+  </section>
   <script type="module" src="/src/main.js"></script>
 </body>
+</html>
