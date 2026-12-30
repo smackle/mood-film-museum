@@ -6,11 +6,11 @@ import { art, R, poly } from './pixels.js';
 export const NIGHT = [28, 21, 27], night = `rgb(${NIGHT})`;
 const dim = (hex, t) => `rgb(${NIGHT.map((n, i) => Math.round(parseInt(hex.substr(1 + i * 2, 2), 16) * (1 - t) + n * t))})`;
 
-// paint(width) draws the flat wall itself; len is the room's length along it
-export const tallWall = (len, paint) => art((len + EXT) * 16, WALL + UP, (g, w, h) => {
-  R(g, '#5a3a2e', 0, 0, w, UP);
-  for (let x = 0; x < w; x += 48) { R(g, '#6e4835', x, 0, 6, UP); R(g, '#452b25', x + 6, 0, 2, UP); }
-  R(g, '#6e4835', 0, UP - 46, w, 5); R(g, '#452b25', 0, UP - 41, w, 2);
+// paint(width) draws the flat wall itself; len is the room's length along it; upper colours what is above: main, light, dark
+export const tallWall = (len, paint, upper = ['#5a3a2e', '#6e4835', '#452b25']) => art((len + EXT) * 16, WALL + UP, (g, w, h) => {
+  R(g, upper[0], 0, 0, w, UP);
+  for (let x = 0; x < w; x += 48) { R(g, upper[1], x, 0, 6, UP); R(g, upper[2], x + 6, 0, 2, UP); }
+  R(g, upper[1], 0, UP - 46, w, 5); R(g, upper[2], 0, UP - 41, w, 2);
   for (let y = 0; y < UP; y += 10) { g.globalAlpha = Math.min(1, .35 + (UP - y) / 130); R(g, night, 0, UP - ((UP - y) | 0), w, 10); }
   g.globalAlpha = 1; g.drawImage(paint(w), 0, UP);
   const a = len * 16; for (let u = a; u < w; u += 8) { g.globalAlpha = Math.min(1, .6 + (u - a) / 260); R(g, night, u, 0, 8, h); }

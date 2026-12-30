@@ -11,15 +11,13 @@ import { OSCAR_FACTS, TV_LINE } from './facts.js';
 import { lampGlow, fireGlow, LIGHTS } from './light.js';
 import { ROOM_OBSTACLES } from './collision-map.js';
 
-const at = [2.9, 1.5, 'front'];                  // where she stands after leaving the Warm room
-
 const CALCIFER = { text: 'Calcifer', x: 13.4, y: 1.1, z: 30, r: 2 };   // the fireplace
 const RING_TAG = { ...RING, z: RING.z - 3, below: true, text: 'The One Ring, from The Lord of the Rings' };
 
 export const lobby = {
   clock: 0, size: [17, 17], bg, things, obstacles: ROOM_OBSTACLES, rugs: RUGS,
   label: 'Museum lobby. Move with the arrow keys or W A S D, or tap the floor.',
-  arrive: { warm: at },
+  arrive: Object.fromEntries(DOORS.map(d => [d.name.toLowerCase(), [d.x, 1.5, 'front']])),   // back outside the door she used
   pets, update: updatePets,
   names: () => [CALCIFER, ...petNames()],        // shown when she is close by
   facts: [
@@ -32,10 +30,10 @@ export const lobby = {
     return Math.abs(sx - x) < 12 && sy > y - 20 && sy < y + 5 ? RING_TAG : posterAt(sx, sy);
   },
 
-  // near: the door opens, its text shows, and E goes through if it leads somewhere yet.
+  // near: the door opens, its text shows, and E goes through.
   // mark: where it is on the map, and its colour.
   doors: DOORS.map(d => ({
-    ...d, ...(d.name === 'WARM' && { to: 'warm', say: d.say + ' Press E to enter.' }),
+    ...d, to: d.name.toLowerCase(), say: d.say + ' Press E to enter.',
     mark: [d.x, 0, d.glow],
     near: p => Math.abs(p.x - d.x) < 1.2 && p.y < 1.9
   })),
