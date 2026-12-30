@@ -6,7 +6,7 @@ import { bg, RUGS } from './world.js';
 import { things, RING } from './furniture.js';
 import { pets, updatePets, petNames, pussAsleep, napSpot } from './pets.js';
 import { drawSky } from './sky.js';
-import { drawPosters, posterAt } from './daily-posters.js';
+import { drawPosters, posterPrints, posterAt } from './daily-posters.js';
 import { OSCAR_FACTS, TV_LINE } from './facts.js';
 import { lampGlow, fireGlow, LIGHTS } from './light.js';
 import { ROOM_OBSTACLES } from './collision-map.js';
@@ -45,6 +45,8 @@ export const lobby = {
     const d = DOORS.find(d => sx >= OX + d.u && sx < OX + d.u + 36 && sy < OY + (sx - OX) / 2 && sy > OY + (sx - OX) / 2 - 70);
     return d && [d.x, .35];
   },
+
+  under: posterPrints,                           // shown through the poster frames
 
   paintWalls(g, near, t) {
     drawSky(g, t); drawPosters(g);
