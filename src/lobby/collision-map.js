@@ -1,14 +1,6 @@
+// Footprints the player cannot walk through, taken from the furniture.
+import { things } from './furniture.js';
 
-/*
- * Coordinates use the isometric world grid,
- * not screen pixels.
- *
- * Each obstacle is a rectangle:
- * x, y = top-left world coordinate
- * width, height = occupied floor area
- */
-
-export const ROOM_OBSTACLES = [
-  // Add furniture footprints when their sprites
-  // are placed in the room.
-];
+export const ROOM_OBSTACLES = things
+  .filter(o => o.solid)
+  .map(o => ({ x: o.x, y: o.y, width: o.x2 - o.x, height: o.y2 - o.y }));

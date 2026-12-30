@@ -1,9 +1,10 @@
+import { W, D } from './iso.js';
 
 export const ROOM_BOUNDS = {
-  minX: 0.25,
-  maxX: 9.75,
-  minY: 0.25,
-  maxY: 6.75
+  minX: 0.06,
+  maxX: W - 0.06,
+  minY: 0.06,
+  maxY: D - 0.06
 };
 
 function circleHitsRect(x, y, radius, obstacle) {
