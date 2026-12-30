@@ -1,7 +1,7 @@
 // The room is drawn at its true pixel size and enlarged by the browser, which is far less work.
-// Three stacked canvases: what is behind the hero, the hero, and what is in front of him.
-// He sits on his own canvas so he can glide between art pixels instead of jumping a whole one.
-const HERO_W = 16, HERO_H = 29, HERO_FOOT = 26;
+// Three stacked canvases: what is behind the hero, the hero, and what is in front of her.
+// She sits on her own canvas so she can glide between art pixels instead of jumping a whole one.
+const HERO_W = 22, HERO_H = 36, HERO_FOOT = 33;
 
 export function createLayers(parent) {
   const make = () => {

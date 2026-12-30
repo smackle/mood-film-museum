@@ -1,5 +1,6 @@
 // The hero, cats, husky and swans.
-import { art, R, outline, sprite, flip } from '../core/pixels.js';
+import { LINE } from '../core/iso.js';
+import { art, R, sprite, flip } from '../core/pixels.js';
 
 export const SIT = ['..A...A', '..AA.AA', '..AAAAAA', '.AEAAEAA', '.AAAnAAA', '..AAAAAA', '...CAAAAA', '..CCAAAAAA', '..CCAAAAAAA', '..CCAAAAAAA', '..CAAAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA', '..AAaAAAAAAA.A', '.AAaAAAAAAAAAA', '.CC.CCaaaaAAA'];
 export const LOAF = ['..A..A', '..AAAA..AAAA', '.AAAAAAAAAAAAA', '.AeAAeAAAAAAAAA', '.AAnAAAaAAAAAAA', '..AAAAaAAAAAAAAA', '.AAAAAAAAAAAAaAA', '.CCAAAAAAAAAaAAA', '..AAAAAAAAAAAAA'];
@@ -14,53 +15,71 @@ const swanTop = ['...WWW', '..WWWWW', 'OOWEWWW', 'OOKWWWW', '....WWW', '.....WW'
 const swanF = [['.....O..O', '.....O..O', '....OO.OO'], ['.....O..O', '....OO..O', '.......OO']].map(l => sprite([...swanTop, ...l], swanPal));
 export const swans = [swanF, swanF.map(flip)];
 
-const HERO = { H: '#4d2f26', h: '#74493a', S: '#f2bd94', s: '#d3946f', E: '#2a1a1c', B: '#3c74b8', b: '#2a5490', J: '#303a5c', K: '#6e3f28' };
-const HEAD = {
-  front: ['....HHHHHH', '..HHhhhhHHHH', '.HHhhhhhHHHHH', '.HhhhHHHHHHHH', 'HHhHHHHHHHHHHH', 'HHHHHHHHHHHHHH', 'HHHSHHHSHHSHHH', 'HHSSHSSSHSSSHH', '.HSESSSSSSESH', '.sSESSSSSSESs', '..SSSSSSSSSS', '...sSSSSSSs'],
-  back: ['....HHHHHH', '..HHhhhhHHHH', '.HHhhhhhHHHHH', '.HhhhHHHHHHHH', 'HHhHHHHHHHHHHH', 'HHHHHHHHHHHHHH', 'HHHHHHHHHHHHHH', 'HHHHHHHHHHHHHH', '.HHHHHHHHHHHH', '.sHHHHHHHHHHs', '..HHHHHHHHHH', '...HsHHHHsH'],
-  side: ['....HHHHHH', '..HHhhhhHHH', '.HHhhhhhHHHH', '.HhhhHHHHHHHH', 'HHhHHHHHHHHHH', 'HHHHHHHHHHHHH', 'HHHHHHHSHHSSH', 'HHHHHHSSSSSS', '.HHHsSSSSESS', '.HHHsSSSSESS', '..HHSSSSSSS', '....sSSSSS']
+// The hero: dark hair fading to red, ladybug earrings, Twin Peaks tee with a flower, long black skirt, boots.
+// 'o' is her outline, drawn by hand so it also separates hair, arms and shirt.
+const HERO = {
+  o: LINE, h: '#2f2422', H: '#574540', r: '#701c27', R: '#a62f3a',             // hair
+  s: '#f0a262', S: '#c9773d', e: '#2a1512', w: '#fff', m: '#ab463c', L: '#ec3b30',   // face, earrings
+  T: '#f4eee8', t: '#cbbfb8', x: '#4a4343', p: '#ffd3d3', P: '#f07f8e', g: '#93a03f', // tee, flower
+  k: '#292123', K: '#4b3f41', b: '#211b1d', B: '#756a6d'                         // skirt, boots
 };
-const BODY = {
-  front: ['....bssssb', '...BBBBBBBB', '..BBBBBBBBBB', '.BBBBBBBBBBbB', '.BbBBBBBBBbbB', '.SbBBBBBBBbbS', '.S.bbbbbbbb.S'],
-  back: ['....bBBBBb', '...BBBBBBBB', '..BBBBBBBBBB', '.BBBBBBBBBBbB', '.BbBBBBBBBbbB', '.SbBBBBBBBbbS', '.S.bbbbbbbb.S'],
-  side: ['.....ssss', '....BBBBBB', '....BBBBBBB', '....BbbBBBB', '....BbbBBBB', '....BbbBBBB', '....bSSbbb']
+const SKIRT = ['...okkKkkkKkkko...', '..okkokkkkkokkko..', '..okKkkkKkkkKkko..', '.okkKkkkKkkkKkkko.', '.okKkkkkKkkkkKkko.', '.ookkkkkkkkkkkkoo.', '...oooooooooooo...'];
+const HERO_ART = {
+  front: [
+    '......oooooo......', '....oohHHhhhoo....', '...ohHHhhhhHhho...', '..ohHhhhhhhhhHho..', '..ohhhhSssShhhho..',
+    '.ohhhhssssssHhhho.', '.ohhhssssssssHhho.', '.ohhseesssseeshho.', '.orhswessssewshro.', '.oreLeSssssSeLero.',
+    '.oRLLeSsmmsSeLLRo.', 'orRrrhSssssShrrRro', 'oRrRrooSssSoorRrRo', '.orRrTTtSStTTrRro.', '.oTrRTTTttTTTRrTo.',
+    'oTTtrTxxTxxxTrtTTo', 'oTTtTTTTTTTTTTtTTo', 'ottoTTxxxTxxTTotto', '.ooSoTTTTTTTToSoo.', '.osSotTTTTTPToSso.',
+    '.ossotTTTTpgPosso.', '.oSsottttttPtosSo.', '..ookkKkkkkKkkoo..', ...SKIRT],
+  back: [
+    '......oooooo......', '....oohHHhhhoo....', '...ohHHhhhhHhho...', '..ohHhhhhhhhhHho..', '..ohHhhhhhhhhHho..',
+    '.ohhhhhHhhhhhhhho.', '.ohhhhHhhhhHhhhho.', '.ohhhhHhhhhHhhhho.', '.orhhhhhhhhhhhhro.', '.orRhhrhhrhhrhRro.',
+    '.oRrRhRrhRrhRrrRo.', 'orRrRrRrrRrrRrRRro', 'oRrRrRrRrRrRrRrRro', '.orRrRrRrRrRrRrRo.', '.oTrRrRrrRrRrRrTo.',
+    'oTTtrRrRrRrRrrtTTo', 'oTTtTrTrRrTrTTtTTo', 'ottoTTTTrTTTTTotto', '.ooSoTTTTTTTToSoo.', '.osSotTTTTTTToSso.',
+    '.ossotTTTTTTtosso.', '.oSsottttttttosSo.', '..ookkKkkkkKkkoo..', ...SKIRT],
+  side: [                                        // facing right; her arm is drawn separately
+    '......oooooo......', '....oohHHhhhoo....', '...ohHHhhhhhhho...', '..ohHhhhhhhhhhho..', '..ohhhhhhhhssho...',
+    '..ohhhhhhhssssso..', '..ohhhhhhhssssso..', '..ohhhhhhssseeso..', '..orhhhhhsssewso..', '..orRhhLLessssso..',
+    '..oRrRheLeSssmo...', '.orRrRrrhSssSo....', '.oRrRrRrooSSo.....', '.orRrRrrTTtTTo....', '.ooRrRrTTTTTTTo...',
+    '..oorRrtTTTTTxo...', '...otTTTTTTTTTo...', '...otTTTTTTTTxo...', '...otTTTTTTTTTo...', '...otTTTTTTTTTo...',
+    '...otTTTTTTTTTo...', '...otttttttttto...', '...ookkkkKkkkoo...', ...SKIRT]
 };
-const LEGS = {
-  front: [['...JJJJJJJJ', '...JJJ..JJJ', '...JJJ..JJJ', '...JJJ..JJJ', '...KKK..KKK'], ['...JJJJJJJJ', '...JJJ..JJJ', '...JJJ..JJJ', '...KKK..JJJ', '........KKK'], ['...JJJJJJJJ', '...JJJ..JJJ', '...JJJ..JJJ', '...JJJ..KKK', '...KKK']],
-  side: [['....JJJJJJ', '....JJJJJ', '....JJJJJ', '....JJJJJ', '....KKKKKK'], ['....JJJJJJ', '...JJJ.JJJ', '..JJJ...JJJ', '..KKK...JJJ', '........KKKK'], ['....JJJJJJ', '....JJJJJ', '....JJJJ', '....KKJJJ', '......KKKK']]
-};
-LEGS.back = LEGS.front;
-export const hero = {};
-for (const k of ['front', 'back', 'side']) hero[k] = LEGS[k].map(l => sprite([...HEAD[k], ...BODY[k], ...l], HERO));
-hero.left = hero.side.map(flip);
+const BOOT = { left: ['.obo', '.obBo', 'obbbo', 'ooooo'], right: ['.obo', 'oBbo', 'obbbo', 'ooooo'], side: ['.obo', '.obBo', '.obbbo', '.ooooo'] };
+const HERO_ROWS = 33, HEM = 25;                  // height without the bob; first skirt row that sways
 
-// Walk cycle: 8 poses, drawn from one swing so legs, arms and the little bob stay in step
+// One pose. swing runs -1 to 1 with her legs, lift raises the [left, right] boot, bob raises her body
+function drawHero(dir, { swing = 0, lift = [0, 0], bob = 0, blink = false } = {}) {
+  return art(20, HERO_ROWS + 1, g => {
+    const side = dir === 'side', sway = Math.round(swing * .8);
+    const px = (k, x, y) => HERO[k] && R(g, HERO[k], x + 1, y + 1);
+    const stamp = (rows, x, y) => rows.forEach((row, j) => [...row].forEach((k, i) => px(k, x + i, y + j)));
+    // boots first, so the skirt hides their tops
+    if (side) for (const s of [0, 1]) stamp(BOOT.side, 5 + Math.round(swing * (s ? 3 : -3)), 29 - lift[s]);
+    else { stamp(BOOT.left, 3, 29 - lift[0]); stamp(BOOT.right, 10, 29 - lift[1]); }
+
+    HERO_ART[dir].forEach((row, y) => [...row].forEach((k, x) => {
+      if (blink && y === 7 && k === 'e') k = 's';
+      if (blink && y === 8 && k === 'w') k = 'e';
+      const arm = !side && y > 17 && y < 22 && (x < 4 || x > 13);   // seen from front or back her arms swing up and down
+      if (arm && y === 18) px(k, x, y - bob);
+      px(k, x + (y >= HEM ? sway : 0), y - bob + (arm ? Math.round(swing) * (x < 4 ? 1 : -1) : 0));
+    }));
+    if (side) ['otTo', 'otTo', 'otto', 'oSso', 'oSso', 'oSso', '.oo.'].forEach((row, r) => stamp([row], 6 - Math.round(swing * r * .5), 15 + r - bob));
+  });
+}
+
+const DIRS = ['front', 'back', 'side'];
+export const hero = {}, walk = {}, blink = {};
+
+// Walk cycle: 8 poses, drawn from one swing so boots, arms, skirt and the little bob stay in step
 export const WALK_POSES = 8;
-const pose = (dir, i) => outline(art(16, 27, g => {
-  const a = i / WALK_POSES * Math.PI * 2, swing = Math.cos(a), bob = Math.abs(Math.sin(a)) > .6 ? 1 : 0, side = dir === 'side';
-  const px = (k, x, y) => R(g, HERO[k] || k, x + 1, y + 2);
-  // legs, far one first; a leg lifts while it swings forward
-  for (const s of [-1, 1]) {
-    const lift = Math.round(Math.max(0, -Math.sin(a) * s) * 2), foot = 23 - lift, cloth = side && s < 0 ? '#252d49' : 'J';
-    for (let y = 19 - bob; y <= foot; y++) for (let x = 0; x < 3 + (side && y === foot); x++) {
-      const at = side ? 5 + Math.round(swing * s * 3 * Math.max(0, y - 19) / 4) : s < 0 ? 3 : 8;
-      px(y === foot ? 'K' : cloth, at + x, y);
-    }
-  }
-  for (let x = side ? 4 : 3; x < (side ? 9 : 11); x++) px('J', x, 19 - bob);
-  // head and body; seen from front or back the arms swing up and down
-  [...HEAD[dir], ...BODY[dir]].forEach((row, y) => [...row].forEach((k, x) => {
-    if (!HERO[k]) return;
-    if (side && y > 14 && x > 3 && x < 7) k = 'B';
-    const arm = !side && y > 14 && (x < 2 || x > 11);
-    px(k, x, y - bob + (arm ? Math.round(swing) * (x < 2 ? 1 : -1) : 0));
-  }));
-  if (side) for (let r = 0; r < 5; r++) for (let x = 0; x < 2; x++) px(r === 4 ? 'S' : 'b', 5 + x - Math.round(swing * r * .7), 14 + r - bob);
-}));
-export const walk = {};
-for (const k of ['front', 'back', 'side']) walk[k] = Array.from({ length: WALK_POSES }, (_, i) => pose(k, i));
-walk.left = walk.side.map(flip);
-
-// eyes closed, swapped in for a moment now and then while he stands still
-export const blink = { front: sprite([...HEAD.front, ...BODY.front, ...LEGS.front[0]], { ...HERO, E: '#d3946f' }), side: sprite([...HEAD.side, ...BODY.side, ...LEGS.side[0]], { ...HERO, E: '#d3946f' }) };
-blink.back = hero.back[0]; blink.left = flip(blink.side);
+const pose = (dir, i) => {
+  const a = i / WALK_POSES * Math.PI * 2, up = s => Math.round(Math.max(0, -Math.sin(a) * s) * 2);
+  return drawHero(dir, { swing: Math.cos(a), lift: [up(-1), up(1)], bob: Math.abs(Math.sin(a)) > .6 ? 1 : 0 });
+};
+for (const k of DIRS) {
+  hero[k] = [drawHero(k)];
+  walk[k] = Array.from({ length: WALK_POSES }, (_, i) => pose(k, i));
+  blink[k] = drawHero(k, { blink: true });       // eyes closed, swapped in now and then while she stands still
+}
+hero.left = hero.side.map(flip); walk.left = walk.side.map(flip); blink.left = flip(blink.side);

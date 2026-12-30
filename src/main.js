@@ -60,7 +60,7 @@ function step(dt) {
     me.moving = Math.hypot(me.x - ox, me.y - oy) > dt * .3;
     if (arrive) goal = path.shift() || null; else if (!me.moving) goal = null;
     if (me.moving && !near) say.hidden = true;
-    // poses follow the distance covered, so his legs always match his speed
+    // poses follow the distance covered, so her legs always match her speed
     const mx = me.x - ox, my = me.y - oy;
     me.walk += Math.hypot((mx - my) * 16, (mx + my) * 8) / STRIDE * WALK_POSES;
   }
@@ -101,7 +101,7 @@ function draw() {
     if (d === near) { back.globalAlpha = .3; poly(back, [iso(d.x - .75, 0), iso(d.x + .75, 0), iso(d.x + 1.2, 2.2), iso(d.x - 1.2, 2.2)], d.glow); back.globalAlpha = 1; }
   }
 
-  // Everything sorted before the hero goes on the back layer, everything after him on the front one
+  // Everything sorted before the hero goes on the back layer, everything after her on the front one
   let g = back;
   for (const o of things) {
     if (o.cx < L + VW && o.cx + o.img.width > L && o.cy < T + VH && o.cy + o.img.height > T)
