@@ -51,7 +51,7 @@ export function createBubbles(tag, fact) {
   return {
     // hovered: what the mouse is over, if it has something to say. toScreen turns a spot into window px.
     update({ names, facts, hovered, me, toScreen }) {
-      const named = hovered || closest(names, me);
+      const named = hovered?.text ? hovered : closest(names, me);   // some things only change the cursor
       tag.hidden = !named;
       if (named) { if (tag.textContent !== named.text) tag.textContent = named.text; float(tag, toScreen(named), named.below); }
 
@@ -61,7 +61,7 @@ export function createBubbles(tag, fact) {
         if (spot) {                              // any line but the one she saw here last, if there are more
           const fresh = spot.facts.filter(f => f !== told.get(spot)), choices = fresh.length ? fresh : spot.facts;
           const pick = choices[Math.floor(Math.random() * choices.length)];
-          told.set(spot, pick); title.textContent = spot.title; words.textContent = pick;
+          told.set(spot, pick); title.textContent = spot.title || ''; title.hidden = !spot.title; words.textContent = pick;
         }
       }
       if (!fact.hidden) float(fact, toScreen(open));

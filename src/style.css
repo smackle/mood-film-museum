@@ -21,7 +21,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tag,#fact{position:fixed;left:0;top:0;margin:0;color:#2a1a1c;background:0 0/100% 100% no-repeat;border:0;image-rendering:pixelated}
 #tag{padding:10px 20px 26px;white-space:nowrap;pointer-events:none}
 #tag.below{padding:26px 20px 10px}
-#fact{width:min(400px,calc(100vw - 32px));padding:18px 26px 34px;font:inherit;text-align:center;text-wrap:balance;cursor:pointer}
+#fact{width:max-content;max-width:min(400px,calc(100vw - 32px));padding:18px 26px 34px;font:inherit;text-align:center;text-wrap:balance;cursor:pointer}
 #fact b{display:block;margin-bottom:4px;font-weight:600;color:#5a1d16}
 #fact:hover{filter:brightness(1.08)}#fact:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
 /* TMDB asks for this credit somewhere in the app; it shows above the map, only while the map is open */

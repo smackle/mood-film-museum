@@ -20,7 +20,8 @@ import './style.css';
 
 const view = document.getElementById('game'), say = document.getElementById('say');
 const me = { x: 9.3, y: 14.4, dir: 'back', walk: 0, moving: false, radius: .24 };
-// Each room keeps its own clock, which stops while she is somewhere else
+// Each room keeps its own clock, which stops while she is somewhere else. The lobby carries on from where it
+// stopped; every other room starts over each time she walks in.
 const rooms = { lobby }, create = { warm: createWarmRoom, rainy: createRainyRoom, cold: createColdRoom };
 let room = lobby, leaving = null;    // leaving: the room she is on her way to
 const keys = new Set();
@@ -49,10 +50,12 @@ function enter(name) {
   useRoomSize(...room.size);
   [me.x, me.y, me.dir] = room.arrive[from];
   me.moving = false; goal = near = null; path = [];
+  if (room !== lobby) { room.clock = 0; room.reset?.(); }
   camera.snap(me);
   view.setAttribute('aria-label', room.label);
   say.hidden = !room.hello;
   if (room.hello) say.textContent = room.hello;
+  if (import.meta.env.DEV) history.replaceState(null, '', import.meta.env.BASE_URL + (name === 'lobby' ? '' : name));   // a refresh stays in this room
 }
 
 const MAP = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
@@ -74,6 +77,7 @@ view.addEventListener('pointerleave', () => { mouse = null; });
 view.addEventListener('pointerdown', e => {
   if (leaving) return;
   const [sx, sy] = toRoom(e.clientX, e.clientY);
+  if (room.click?.(sx, sy)) return;              // something she can use from where she stands
   const [x, y] = room.pick(sx, sy) || unIso(sx, sy);
   path = findPath(me, { x: Math.max(.35, Math.min(W - .35, x)), y: Math.max(.35, Math.min(D - .35, y)) }, room.obstacles); goal = path.shift() || null;
 });
@@ -150,11 +154,18 @@ function draw() {
 }
 
 function talk() {
-  bubbles.update({ names: room.names(), facts: room.facts, hovered: mouse && room.hover(...toRoom(...mouse)), me, toScreen });
+  const hovered = mouse && room.hover(...toRoom(...mouse));
+  view.style.cursor = hovered?.hand ? 'pointer' : '';
+  bubbles.update({ names: room.names(), facts: room.facts, hovered, me, toScreen });
 }
 
 if (hasHardwareAcceleration()) {
   mapButton.hidden = false;
+  // Only on localhost (npm run dev): /cold, /warm or /rainy after the address opens that room. The build leaves this out.
+  if (import.meta.env.DEV) {
+    const name = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase();
+    if (Object.hasOwn(create, name)) enter(name);
+  }
   startLoop((dt, now) => { changeRoom(dt); if (!leaving) { room.clock += dt; step(dt); } draw(); map.draw(room, me, calm ? 0 : now); talk(); });
 } else {
   view.hidden = say.hidden = true;
