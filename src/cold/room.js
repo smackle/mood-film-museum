@@ -1,5 +1,4 @@
 // The Cold room: something is wrong in here. Boarded windows, ice, fog, and a dark that closes in around her.
-// Only the base for now: shell, windows, lights, fog and a few props.
 import { W, D, WALL, OX, OY, CW, CH, calm, iso, hash, useRoomSize } from '../core/iso.js';
 import { art, R, poly, put, outline, flip, onRight, onLeft } from '../core/pixels.js';
 import { night, floor, mat, tallWall } from '../core/shell.js';
@@ -7,13 +6,16 @@ import { createFurnisher, obstaclesOf } from '../core/furnish.js';
 import { sideRoom, frontWalls, onWall, wallLamp } from '../core/side-room.js';
 import { glow } from '../lobby/light.js';
 import { rotten, boarded, EYES } from './wall-art.js';
+import { loadStills, drawStills, stillPrints, stillAt } from './stills.js';
+import { createTwins } from './twins.js';
+import { ROOM as SHOWER, paintShower, createShower } from './shower.js';
 
 const SIZE = [24, 24], GAP = [10.4, 13.6];
-// Middles of the windows along each wall, in px. The spaces between them are free for posters.
-const LEFT_WINDOWS = [64, 320], RIGHT_WINDOWS = [64, 192, 320], LAMPS = [128, 256], SILL = 27;
+// Middles of the windows along each wall, in px. The film stills hang between the lamps.
+const LEFT_WINDOWS = [320], RIGHT_WINDOWS = [320], LAMPS = [128, 256], SILL = 27;
 const PLANK = ['#45444b', '#3e3d44', '#4c4b52', '#38373e', '#1c1b1f', '#312f36'];
 const RUGS = [[8, 8.5, 8, 7, ['#4a1c22', '#6d5a4c', '#260f14', '#5b242b']]];
-const HOLES = [[3.4, 3.8, 2.6], [18.5, 13, 3.4], [6.5, 18, 2]];       // missing floorboards: x, y, length in tiles
+const HOLES = [[18.5, 4.2, 2.6], [18.5, 13, 3.4], [6.5, 18, 2]];       // missing floorboards: x, y, length in tiles
 const CANDLES = [[7.2, 7.6], [16.9, 8], [7.4, 16.4], [17, 16.2]];
 const SHEET = [4.2, 13.4];
 const WINDOWS = [...LEFT_WINDOWS.map(u => [true, u - 30]), ...RIGHT_WINDOWS.map(u => [false, u - 30])];
@@ -41,6 +43,7 @@ function paintRoom(g) {
   const lamp = wallLamp('#d4ecd8', '#7f9f90', '#1b1a1d');
   for (const [left, u] of WINDOWS) (left ? onLeft : onRight)(g, boarded, u, SILL);
   for (const u of LAMPS) { onRight(g, lamp, u - 6, 42); onLeft(g, lamp, u - 6, 42); }
+  paintShower(g);
   g.globalAlpha = .45; poly(g, [iso(0, 0), iso(W, 0), iso(W, .5), iso(.5, .5), iso(.5, D), iso(0, D)], '#050507'); g.globalAlpha = 1;
 }
 
@@ -86,26 +89,37 @@ export function createColdRoom() {
   useRoomSize(...SIZE);
   const bg = art(CW, CH, paintRoom), furnisher = createFurnisher(bg, '#050507');
   furnish(furnisher);
-  const lampLight = glow(34, '#a8e0c0', .05), candleLight = glow(34, '#ff9a4a', .06), moonLight = glow(44, '#7fb0c8', .03), gloom = dark();
+  const twins = createTwins(furnisher.thing);
+  const shower = createShower(furnisher.thing);
+  loadStills();
+  const lampLight = glow(34, '#a8e0c0', .05), candleLight = glow(34, '#ff9a4a', .06), moonLight = glow(44, '#7fb0c8', .03), bathLight = glow(60, '#b8dce0', .03), gloom = dark();
   const fog = art(150, 34, (g, w, h) => { for (let i = 0; i < 5; i++) { g.globalAlpha = .035; for (let y = 0; y < h; y++) { const n = (w / 2 - i * 13) * Math.sqrt(Math.max(0, 1 - ((y - h / 2) / (h / 2 - i * 2.4)) ** 2)); if (n > 0) R(g, '#c4dce0', Math.round(w / 2 - n), y, Math.round(n * 2)); } } });
-  const lamps = LAMPS.flatMap(u => [[OX + u, OY + (u >> 1) - 58], [OX - u, OY + (u >> 1) - 58]]);
+  const lamps = LAMPS.flatMap(u => [[OX + u, OY + (u >> 1) - 58], [OX - u, OY + (u >> 1) - 58]]), bath = iso(2, 3, 30);
   const panes = WINDOWS.map(([left, u]) => onWall(left, boarded, u, SILL, 30, 30));
 
   return sideRoom('Cold', SIZE, {
-    bg, things: furnisher.things, obstacles: obstaclesOf(furnisher.things), rugs: RUGS,
+    bg, things: furnisher.things, obstacles: obstaclesOf(furnisher.things), rugs: [...RUGS, [...SHOWER, ['#8b9a98']]],
     hello: 'The Cold room. You are probably alone in here.',
 
-    paintWalls(g, near, t) {                     // now and then, eyes between the boards
-      if (calm) return;
+    facts: twins.facts, pets: shower.pets, names: shower.names,
+    reset() { twins.reset(); shower.reset(); },
+    update(dt, me) { twins.update(me); shower.update(dt, me); },
+    under: stillPrints, hover: (sx, sy) => shower.hover(sx, sy) || stillAt(sx, sy), click: shower.click,
+
+    paintWalls(g, near, t) {
+      drawStills(g);
+      shower.paint(g);
+      if (calm) return;                          // now and then, eyes between the boards
       const turn = Math.floor(t / 7), k = t % 7;
       if (k < 2.5 || (k > 4.2 && k < 4.35)) return;                // gone, or blinking
-      const [left, u] = WINDOWS[turn * 2 % WINDOWS.length], [x, y] = EYES[turn % EYES.length];
+      const [left, u] = WINDOWS[turn % WINDOWS.length], [x, y] = EYES[turn % EYES.length];
       for (const dx of [0, 6]) { R(g, '#ffdf6a', ...onWall(left, boarded, u, SILL, x + dx, y), 3, 2); R(g, '#c4281e', ...onWall(left, boarded, u, SILL, x + dx + 1, y), 1, 2); }
     },
 
     lights(g, t) {
       // Failing bulbs: each changes at most about once a second, so nothing flashes fast
       lamps.forEach(([x, y], i) => { if (i !== 2 && (calm || hash(Math.floor(t * 1.2 + i * .4), i) > .3)) g.drawImage(lampLight, x - 34, y - 34); });
+      g.drawImage(bathLight, bath[0] - 60, bath[1] - 60);
       for (const [x, y] of panes) g.drawImage(moonLight, x - 44, y - 44);
       for (const [x, y] of CANDLES) { const [a, b] = iso(x, y, 12); g.drawImage(candleLight, a - 34, b - 34); }
     },
