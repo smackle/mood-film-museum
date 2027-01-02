@@ -20,7 +20,7 @@ On screen the room is turned, so front left is the top corner, left bottom the l
 
 ## Coordinates
 
-`x` grows from left to right and `y` from front to entrance, in tiles. `W` and `D` are the room's size: 32 x 32 for Cold, 24 x 24 for Warm and Rainy, 17 x 17 for the lobby. **For the Cold room, scale the 24 x 24 numbers by 4/3**: origin is 16, 32, center is 16, 16, center left is 0, 16, center right is 32, 16, front center is 16, 0 and bottom right is 24, 32.
+`x` grows from left to right and `y` from front to entrance, in tiles. `W` and `D` are the room's size: 32 x 32 for Cold and Rainy, 24 x 24 for Warm, 17 x 17 for the lobby. **For the Cold and Rainy rooms, scale the 24 x 24 numbers by 4/3**: origin is 16, 32, center is 16, 16, center left is 0, 16, center right is 32, 16, front center is 16, 0 and bottom right is 24, 32.
 
 | Name | Spot | 24 x 24 rooms | Lobby |
 |---|---|---|---|
@@ -43,7 +43,7 @@ These are anchors. Place the object's footprint inside the room, next to the anc
 - **Do not mix up the names.** In the code, `frontWalls` means the low walls nearest the screen: the entrance side and the right side. The user's "front" is the opposite, the far wall. The code's "right wall" is the user's front wall.
 - The right side and the entrance side have only a low wall, 10 px high. Pictures and windows cannot hang there; use standing objects.
 - Tall objects on the entrance or right side can hide her and what is behind them. Keep them low or close to the edge.
-- Keep the way in clear: x 10.4 to 13.6 from the entrance to the carpet in the 24 x 24 rooms, x 14.4 to 17.6 in the Cold room, x 7.7 to 10.9 in the lobby.
+- Keep the way in clear: x 10.4 to 13.6 from the entrance to the carpet in the Warm room, x 14.4 to 17.6 in the Cold and Rainy rooms, x 7.7 to 10.9 in the lobby.
 
 ## What is there now
 
@@ -52,15 +52,15 @@ A quick guide only. Read the room's code before placing anything, and update thi
 | Place | Cold (horror) | Warm | Rainy |
 |---|---|---|---|
 | origin | twins, just to the right | empty | umbrella stand, just to the right |
-| left bottom corner | boarded window with snow under it, leg in a missing wall panel, countdown and keys beside it, steel box with three switches | guitar poster | window |
-| center left | two film stills, doll in the missing wall panel below them, shelf of broken toys towards the shower room | poster and window | window, empty chair |
-| front left corner | shower room, motel key cabinet just outside it | windows | windows |
-| front center | two film stills, lift with a floor dial to their right | poster, fireplace to its right | empty wall |
-| front right corner | white room with a mirror and the green box; dressing table, broken floor planks and the flower crown just before it | poster | window |
-| center right | reception desk, room-service trolley, floor drain with the paper lantern | empty | leak and bucket, towards the center |
-| right bottom corner | feast table | empty | empty |
-| bottom right | carved pumpkin | empty | empty |
-| center | torn red rug with the old woman's rocking chair, candles at its corners | red rug | blue rug |
+| left bottom corner | boarded window with snow under it, leg in a missing wall panel, countdown and keys beside it, steel box with three switches | guitar poster | winter beach with waves, photo camera on a tripod on the sand, string of photos on the wall; red duffel coat just before it |
+| center left | two film stills, doll in the missing wall panel below them, shelf of broken toys towards the shower room | poster and window | two film stills; window and empty chair towards the left bottom corner |
+| front left corner | shower room, motel key cabinet just outside it | windows | easel with the portrait, stool with a book, sea windows |
+| front center | two film stills, lift with a floor dial to their right | poster, fireplace to its right | three film stills |
+| front right corner | white room with a mirror and the green box; dressing table, broken floor planks and the flower crown just before it | poster | grassy bank with shelter, pond, tin of fruit drops and fireflies; window |
+| center right | reception desk, room-service trolley, floor drain with the paper lantern | empty | fishing boat in icy water, chest with three photographs that turn round when clicked; leak and bucket towards the center |
+| right bottom corner | feast table | empty | board over a hole with a red whistle, candles |
+| bottom right | carved pumpkin | empty | chalk maze on the floor |
+| center | torn red rug with the old woman's rocking chair, candles at its corners | red rug | blue rug with the harpsichord and its bench |
 
 The Backrooms (48 x 48, reached through the sink in the Cold room's shower) use the same names: double the 24 x 24 numbers. She arrives at the center, by a twin of the sink. The real EXIT is near the front right corner and the false one near the left bottom corner. The pool is between the center and center right, the party at center left, the television in the right bottom corner. Walls are listed in `src/backrooms/walls.js`, objects in `src/backrooms/props.js`. New walls or objects must stay clear of `SPOTS` in `creature.js`.
 
