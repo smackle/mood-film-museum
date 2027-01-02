@@ -1,7 +1,12 @@
-// Portrait of a Lady on Fire: an easel in the front left corner, and a harpsichord at the center that brings on the storm.
+// Portrait of a Lady on Fire: an easel in the front left corner, where Marianne paints, and a harpsichord at the center that
+// brings on the storm.
 import { calm, iso, hash } from '../core/iso.js';
-import { art, R, box, disc, poly, face, slant } from '../core/pixels.js';
+import { art, R, box, poly, face, slant } from '../core/pixels.js';
 import { glow } from '../lobby/light.js';
+import { sound } from '../core/sound.js';
+import { TUNES } from './sounds.js';
+import { PAINTINGS, CW, CH } from './paintings.js';
+import { painter } from './painter.js';
 import { clickable, ease } from './scene.js';
 
 const OAK = { t: '#b08a62', l: '#7f5f43', r: '#654a35' };
@@ -16,72 +21,57 @@ function paintBook(g, x, y) {
   const [rx, ry] = iso(x + .55, y + .78, 17); R(g, '#d9503f', rx, ry, 2, 7); R(g, '#a8322b', rx + 1, ry + 2, 1, 5);
 }
 
-// --- The easel. A click starts the portrait. Once it is done, the hem of the dress burns. Another click wipes it and starts over. ---
-const CW = 32, CH = 42, PAINTING = 14;           // canvas size in px; seconds to finish it
-const STAGES = [
-  () => {},
-  g => {                                         // charcoal
-    const c = '#8b7c68'; R(g, c, 13, 6, 7, 1); R(g, c, 12, 7, 1, 7); R(g, c, 20, 7, 1, 7); R(g, c, 14, 14, 5, 1); R(g, c, 15, 15, 1, 3); R(g, c, 18, 15, 1, 3);
-    for (let i = 0; i < 21; i++) { R(g, c, 11 - (i * .3 | 0), 18 + i); R(g, c, 22 + (i * .3 | 0), 18 + i); } R(g, c, 12, 27, 9, 1);
-  },
-  g => {                                         // blocked in, without a face
-    R(g, '#6f6a50', 2, 2, CW - 4, CH - 4); R(g, '#5d5a46', 2, 24, CW - 4, CH - 26);
-    disc(g, '#b98a4a', 16, 9, 5); R(g, '#dcb594', 14, 7, 5, 11); R(g, '#3f7355', 11, 18, 11, 9);
-    for (let i = 0; i < 13; i++) R(g, '#3f7355', 11 - (i >> 1), 27 + i, 11 + (i >> 1) * 2);
-  },
-  g => {                                         // finished: fair hair pinned up, green dress, hands folded
-    STAGES[2](g);
-    disc(g, '#d2a258', 16, 6, 3); R(g, '#edc680', 14, 4, 3); R(g, '#d2a258', 12, 6, 2, 6); R(g, '#edc680', 13, 6, 5);
-    R(g, '#f0cfae', 14, 8, 5, 6); R(g, '#7a5032', 14, 9, 2); R(g, '#7a5032', 17, 9, 2); R(g, '#2f3d3a', 15, 10); R(g, '#2f3d3a', 18, 10); R(g, '#b9645a', 16, 13, 2); R(g, '#cf9f80', 18, 12);
-    R(g, '#f0cfae', 13, 17, 7, 2); R(g, '#e9e2cf', 12, 19, 9, 1);
-    R(g, '#5b9a72', 11, 20, 2, 7); R(g, '#2c5740', 20, 20, 2, 7); R(g, '#f0cfae', 13, 25, 6, 2); R(g, '#cf9f80', 15, 26, 4);
-    for (let i = 0; i < 12; i++) { R(g, '#5b9a72', 11 - (i >> 1) + 1, 28 + i); R(g, '#2c5740', 14, 28 + i); R(g, '#2c5740', 19, 28 + i); }
-  }
-];
+// --- The easel. Marianne reveals a painting slowly, and something on it catches fire once it is done. Then she takes
+// another one. A click makes her start the next one at once. ---
+const PAINTING = 14, EVERY = 45, WIPE = 1.5;     // seconds to finish a painting, until she starts another, and for the old one to fade
+const onCanvas = paint => slant(art(CW, CH, (g, w, h) => { R(g, '#4a3626', 0, 0, w, h); R(g, '#e4d8be', 1, 1, w - 2, h - 2); g.save(); g.beginPath(); g.rect(2, 2, w - 4, h - 4); g.clip(); paint(g); g.restore(); }), 1);
 export function easel() {
   const [x, y, w, d] = [3.2, 3.7, 2.1, .8], [left, foot] = iso(x, y + d), top = foot - 16 - CH;
-  const canvases = STAGES.map(paint => slant(art(CW, CH, (g, w, h) => { R(g, '#4a3626', 0, 0, w, h); R(g, '#e4d8be', 1, 1, w - 2, h - 2); g.save(); g.beginPath(); g.rect(2, 2, w - 4, h - 4); g.clip(); paint(g); g.restore(); }), 1));
-  const last = STAGES.length - 1, warm = glow(34, '#ffa04a', .06), [lx, ly] = [left + 16, top + CH];
-  let done = 0, painting = false;                // done runs from 0, blank, to the last stage
-  const use = clickable([x + 1, y + 1], (sx, sy) => sx > left - 2 && sx < left + CW + 2 && sy > top && sy < foot + 16, () => {
-    if (painting) return;
-    done = 0; painting = true;
-  });
+  const blank = onCanvas(() => {}), canvases = PAINTINGS.map(({ stages }) => [blank, ...stages.map(onCanvas)]);
+  const last = canvases[0].length - 1, warm = glow(34, '#ffa04a', .06), [lx, ly] = [left + 16, top + CH];
+  let now = 0, age = 0, before = blank;          // which painting, seconds since she began it, and what was on the canvas then
+  const stage = () => Math.min(last, age / PAINTING * last), done = () => age >= PAINTING;
+  function next() {                              // any painting but this one
+    before = canvases[now][Math.floor(stage())]; age = 0;
+    now = (now + 1 + Math.floor(Math.random() * (PAINTINGS.length - 1))) % PAINTINGS.length;
+  }
+  const use = clickable([x + 1, y + 1], (sx, sy) => sx > left - 2 && sx < left + CW + 2 && sy > top && sy < foot + 16, () => { next(); sound.play(TUNES.easel); });
   return {
     hover: use.hover, click: use.click,
     facts: [{ x: 7.2, y: 2.9, z: 30, r: 1.8, facts: ['Page 28. Someone has drawn a portrait in the margin.'] }],
-    reset() { done = 0; painting = false; },
-    update(dt, me) {
-      use.see(me);
-      if (painting && (done += dt * last / PAINTING) >= last) { done = last; painting = false; }
-    },
+    reset() { now = age = 0; before = blank; },
+    update(dt, me) { use.see(me); if ((age += dt) >= EVERY) next(); },
     build(bg, thing) {
       thing(x, y, w, d, g => {
         box(g, x + .95, y, 0, .16, .16, 62, OAK);                                                    // the back leg
         for (const a of [.15, 1.75]) box(g, x + a, y + .55, 0, .16, .16, 52, OAK);
         box(g, x, y + .55, 12, w, .25, 3, OAK);                                                      // the ledge
       }, { anim(g, t) {
-        const n = Math.floor(done), k = done - n;
-        g.drawImage(canvases[n], left, top);
-        if (k) { g.globalAlpha = k; g.drawImage(canvases[n + 1], left, top); g.globalAlpha = 1; }
-        if (done < last) return;
-        for (let i = 0; i < 8; i++) {            // small flames along the hem
-          const a = 7 + i * 2, tall = 3 + Math.round((calm ? .5 : .5 + .5 * Math.sin(t * 4 + i * 2.1)) * 4), b = top + CH - 3 + (a >> 1);
+        const canvas = canvases[now], n = Math.floor(stage()), k = stage() - n;
+        g.drawImage(canvas[n], left, top);
+        if (k) { g.globalAlpha = k; g.drawImage(canvas[n + 1], left, top); }
+        if (age < WIPE) { g.globalAlpha = 1 - age / WIPE; g.drawImage(before, left, top); }
+        g.globalAlpha = 1;
+        if (!done()) return;
+        PAINTINGS[now].flames.forEach(([a, up], i) => {
+          const tall = 3 + Math.round((calm ? .5 : .5 + .5 * Math.sin(t * 4 + i * 2.1)) * 4), b = top + CH - up + (a >> 1);
           R(g, '#f07a2c', left + a, b - tall, 2, tall); R(g, '#ffe08a', left + a, b - (tall >> 1), 1, tall >> 1);
-        }
+        });
       } });
+      painter(thing, () => !done());
       thing(6.8, 2.5, .9, .9, g => {             // a stool with a book lying open
         for (const [a, b] of [[6.8, 2.5], [7.55, 2.5], [6.8, 3.25], [7.55, 3.25]]) box(g, a, b, 0, .15, .15, 13, OAK);
         box(g, 6.8, 2.5, 13, .9, .9, 2, OAK);
         paintBook(g, 6.72, 2.6);
       });
     },
-    lights(g) { if (done < last) return; g.drawImage(warm, lx - 34, ly - 34); }
+    lights(g) { if (!done()) return; g.drawImage(warm, lx - 34, ly - 34); }
   };
 }
 
-// --- The harpsichord. It plays Vivaldi by itself for a while, and the rain on the windows joins in. ---
-const PLAYING = 20, NOTES = 6, KEYS = 22;
+// --- The harpsichord. A click sits her down to play, and another click moves on to the next piece. The rain on the windows
+// joins in. When she gets up, the music dies away. ---
+const PLAYING = 32, DYING = 5, NOTES = 6, KEYS = 22;                // in seconds: how long a piece lasts, with the silence before it, and how long it takes to die away
 const note = art(7, 10, g => { R(g, '#22314a', 0, 6, 4, 3); R(g, '#22314a', 3, 0, 1, 8); R(g, '#22314a', 4, 1, 2, 1); R(g, '#22314a', 5, 2, 1, 3); });
 const score = art(34, 21, (g, w, h) => {         // two pages of music on the rest
   R(g, '#5a4636', 0, h - 2, w, 2); R(g, '#8b8272', 1, 0, w - 2, h - 2); R(g, '#fbf6e8', 2, 1, 14, h - 4); R(g, '#f1e9d4', 18, 1, 14, h - 4);
@@ -90,17 +80,25 @@ const score = art(34, 21, (g, w, h) => {         // two pages of music on the re
     for (let i = 0; i < 4; i++) { const a = x + 1 + i * 3, b = y + Math.floor(hash(i + row * 4, x) * 3); R(g, '#2f2a33', a, b, 1, 1); R(g, '#2f2a33', a + 1, b - 1, 1, 2); }
   }
 });
-export function harpsichord() {
+export function harpsichord(bench) {
   const [x, y, w, d] = [14, 14.2, 4, 1.7], GREEN = { t: '#6f9a8c', l: '#4d7568', r: '#3b5c52' }, [mx, my] = iso(x + w / 2, y + d / 2, 20);
   const keyAt = Array.from({ length: KEYS }, (_, i) => iso(x + .2 + i * (w - .4) / KEYS, y + 1.5, 16));
   const noteAt = Array.from({ length: NOTES }, (_, i) => iso(x + .5 + hash(i, 21) * (w - 1), y + .8, 30));
-  let left = 0, storm = 0;                       // seconds still to play; how far the storm has come, 0 to 1
-  const use = clickable([x + w / 2, y + d], (sx, sy) => Math.abs(sx - mx) < 46 && Math.abs(sy - my - (sx - mx) * .3) < 24, () => { left = left ? 0 : PLAYING; });
+  const pieces = TUNES.harpsichord;
+  let left = 0, storm = 0, piece = -1, dying = false;              // seconds still to play; how far the storm has come, 0 to 1; which piece
+  const use = clickable([x + w / 2, y + d], (sx, sy) => Math.abs(sx - mx) < 46 && Math.abs(sy - my - (sx - mx) * .3) < 24, () => {
+    bench.sit();
+    piece = (piece + 1) % pieces.length; left = PLAYING; dying = false; sound.play(pieces[piece]);
+  });
   return {
     hover: use.hover, click: use.click,
     storm: () => storm,
-    reset() { left = storm = 0; },
-    update(dt, me) { use.see(me); left = Math.max(0, left - dt); storm = ease(storm, left ? 1 : 0, dt / 2); },
+    reset() { left = storm = 0; piece = -1; dying = false; },
+    update(dt, me) {
+      use.see(me);
+      if (left && !dying && !bench.sitting()) { dying = true; left = Math.min(left, DYING); sound.stop(pieces[piece], DYING); }
+      left = Math.max(0, left - dt); storm = ease(storm, left ? 1 : 0, dt / 2);
+    },
     build(bg, thing) {
       thing(x, y, w, d, g => {
         for (const [a, b] of [[x + .1, y + .1], [x + w - .3, y + .1], [x + .1, y + d - .3], [x + w - .3, y + d - .3]]) box(g, a, b, 0, .2, .2, 11, OAK);

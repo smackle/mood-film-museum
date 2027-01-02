@@ -5,6 +5,8 @@ import { art, R, box, poly, put, outline } from '../core/pixels.js';
 import { ripple } from '../core/side-room.js';
 import { glow } from '../lobby/light.js';
 import { limb } from '../cold/panels.js';
+import { sound } from '../core/sound.js';
+import { TUNES, knock } from './sounds.js';
 import { bake, clickable, ease } from './scene.js';
 
 // --- The maze. While she stands on it, a red line finds its way in from the edge, and stops in the middle. ---
@@ -84,7 +86,10 @@ export function hole() {
   });
   const up = glow(34, '#ffe2a8', .05), candleLight = glow(36, '#ffb860', .06), [vx, vy] = iso(...VIGIL);
   let open = false, slid = 0;
-  const use = clickable([x + w / 2, y + d / 2], (sx, sy) => Math.abs(sx - cx) / 36 + Math.abs(sy - cy) / 20 < 1, () => { open = !open; });
+  const use = clickable([x + w / 2, y + d / 2], (sx, sy) => Math.abs(sx - cx) / 36 + Math.abs(sy - cy) / 20 < 1, () => {
+    open = !open; sound.once(knock);
+    if (open) sound.play(TUNES.hole); else sound.stop(TUNES.hole);
+  });
   return {
     hover: use.hover, click: use.click,
     facts: [{ x: VIGIL[0], y: VIGIL[1], z: 30, r: 1.9, facts: ['The candles stay lit until they come home.'] }],

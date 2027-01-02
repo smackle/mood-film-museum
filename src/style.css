@@ -12,10 +12,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gate button:focus-visible{outline:3px solid #fff0c8;outline-offset:3px}
 #say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;
   text-align:center;text-wrap:balance;background:#2a1a1c;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;pointer-events:none}
-#map-button{position:fixed;right:24px;bottom:24px;width:56px;height:56px;padding:0;font:600 36px/1 "Pixelify Sans",ui-monospace,monospace;
+#map-button,#sound-button{position:fixed;right:24px;bottom:24px;width:56px;height:56px;padding:0;font:600 36px/1 "Pixelify Sans",ui-monospace,monospace;
   color:#f3c65f;background:#2a1a1c;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;cursor:pointer}
-#map-button:hover,#map-button[aria-expanded=true]{color:#2a1a1c;background:#f3c65f}
-#map-button:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
+#map-button:hover,#sound-button:hover,#map-button[aria-expanded=true]{color:#2a1a1c;background:#f3c65f}
+#map-button:focus-visible,#sound-button:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
 #map{position:fixed;right:24px;bottom:95px;width:270px;height:158px;image-rendering:pixelated;border:3px solid #a8663a;box-shadow:0 0 0 3px #2a1a1c;pointer-events:none}
 /* the ragged paper behind these is drawn in core/bubbles.js; its pointer fills the extra 16px of padding */
 #tag,#fact{position:fixed;left:0;top:0;margin:0;color:#2a1a1c;background:0 0/100% 100% no-repeat;border:0;image-rendering:pixelated}
@@ -27,3 +27,14 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* TMDB asks for this credit somewhere in the app; it shows above the map, only while the map is open */
 #credit{position:fixed;right:24px;bottom:268px;width:270px;margin:0;padding:8px 10px;font-size:14px;color:#d8b98a;background:#2a1a1c;pointer-events:none}
 #map[hidden]~#credit{display:none}
+#sound-button{right:95px}#sound-button svg{display:block;margin:auto}
+#sound-button[aria-pressed=true] .off,#sound-button[aria-pressed=false] .on{display:none}
+/* What is playing: a small label in the bottom left corner that goes away after a few seconds, so it never stays in front of the room.
+   Opening the map brings it back, because the performers and the licence have to be easy to find. */
+#song{position:fixed;left:24px;bottom:24px;max-width:min(270px,calc(100vw - 48px));padding:6px 10px;font-size:14px;line-height:1.25;color:#d8b98a;background:#2a1a1c;border:2px solid #a8663a;animation:song 7s forwards}
+#map:not([hidden])~#song{animation:none}
+#song>*{display:block}#song b{font-weight:600;color:#f3c65f}#song a{color:#f1dcb4}
+#song a:focus-visible{outline:3px solid #fff0c8;outline-offset:2px}
+@keyframes song{0%{opacity:0}8%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* clear of the message in the middle and the buttons on the right */
+@media (max-width:1100px){#song{bottom:100px}}

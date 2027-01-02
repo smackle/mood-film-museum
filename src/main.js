@@ -10,11 +10,14 @@ import { createWarmRoom } from './warm/room.js';
 import { createRainyRoom } from './rainy/room.js';
 import { createColdRoom } from './cold/room.js';
 import { createBackrooms } from './backrooms/room.js';
+import { useNearest } from './core/reach.js';
 import { moveWithCollisions } from './core/collision.js';
 import { createRenderQueue } from './core/depth.js';
 import { createLayers } from './core/layers.js';
 import { createMap } from './core/map.js';
 import { createBubbles } from './core/bubbles.js';
+import { sound } from './core/sound.js';
+import { createSongPanel } from './core/song-panel.js';
 import { startLoop } from './core/loop.js';
 import { hasHardwareAcceleration } from './core/gpu.js';
 import './style.css';
@@ -32,6 +35,8 @@ let goal = null, path = [], near = null;
 const camera = createCamera(), layers = createLayers(view), renderQueue = createRenderQueue();
 const mapButton = document.getElementById('map-button'), map = createMap(mapButton, document.getElementById('map'));
 const bubbles = createBubbles(document.getElementById('tag'), document.getElementById('fact'));
+const soundButton = document.getElementById('sound-button');
+createSongPanel(document.getElementById('song'), soundButton);
 let mouse = null, pointing = false;              // where the mouse is over the game, in window px, and whether it shows a hand
 const resize = () => { camera.resize(me); layers.resize(camera); };
 addEventListener('resize', resize); resize();
@@ -53,11 +58,18 @@ function enter(name) {
   [me.x, me.y, me.dir] = room.arrive[from];
   me.moving = false; goal = near = null; path = [];
   if (room !== lobby) { room.clock = 0; room.reset?.(); }
+  sound.enter(room.sound);
   camera.snap(me);
   view.setAttribute('aria-label', room.label);
   say.hidden = !room.hello;
   if (room.hello) say.textContent = room.hello;
   if (import.meta.env.DEV) history.replaceState(null, '', import.meta.env.BASE_URL + (name === 'lobby' ? '' : name));   // a refresh stays in this room
+}
+
+// used: what the room's click returned. It is the name of a room when the thing leads there. Was there anything to use?
+function follow(used) {
+  if (Object.hasOwn(create, used)) { leaving = used; me.moving = false; }
+  return !!used;
 }
 
 const MAP = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
@@ -66,7 +78,9 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (MAP[k]) { e.preventDefault(); keys.add(k); goal = null; }
   if (e.repeat || mapButton.hidden) return;      // one press, one action
-  if (k === 'e' && near && near.to && !leaving) { leaving = near.to; me.moving = false; }
+  if (k === 'e' && !leaving) {                   // a door first, then the closest thing she can use
+    if (near?.to) { leaving = near.to; me.moving = false; } else follow(useNearest(room, me));
+  }
   if (k === 'm') map.toggle();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -79,9 +93,7 @@ view.addEventListener('pointerleave', () => { mouse = null; });
 view.addEventListener('pointerdown', e => {
   if (leaving) return;
   const [sx, sy] = toRoom(e.clientX, e.clientY);
-  const used = room.click?.(sx, sy);             // something she can use from where she stands, or the name of a room it leads to
-  if (Object.hasOwn(create, used)) { leaving = used; me.moving = false; }
-  if (used) return;
+  if (follow(room.click?.(sx, sy))) return;      // something she can use from where she stands
   const [x, y] = room.pick(sx, sy) || unIso(sx, sy);
   path = findPath(me, { x: Math.max(.35, Math.min(W - .35, x)), y: Math.max(.35, Math.min(D - .35, y)) }, room.obstacles); goal = path.shift() || null;
 });
@@ -167,13 +179,13 @@ function talk() {
 }
 
 if (hasHardwareAcceleration()) {
-  mapButton.hidden = false;
+  mapButton.hidden = soundButton.hidden = false;
   // Only on localhost (npm run dev): /cold, /warm, /rainy or /backrooms after the address opens that room. The build leaves this out.
   if (import.meta.env.DEV) {
     const name = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase();
     if (Object.hasOwn(create, name)) enter(name);
   }
-  startLoop((dt, now) => { changeRoom(dt); if (!leaving) { room.clock += dt; step(dt); } draw(); map.draw(room, me, calm ? 0 : now); talk(); });
+  startLoop((dt, now) => { changeRoom(dt); if (!leaving) { room.clock += dt; step(dt); } draw(); map.draw(room, me, calm ? 0 : now); talk(); sound.update(dt); });
 } else {
   view.hidden = say.hidden = true;
   document.getElementById('gate').hidden = false;
