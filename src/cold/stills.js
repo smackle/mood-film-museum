@@ -5,7 +5,7 @@ import { createPrints } from '../core/prints.js';
 import { hangDaily } from '../core/daily.js';
 
 const W = 50, H = 28, BORDER = 2, IMAGES = 'https://image.tmdb.org/t/p/w500';
-const SPOTS = [true, false].flatMap(left => [136, 194].map(u => ({ left, u, z: 40 })));   // between the two lamps
+const SPOTS = [true, false].flatMap(left => [200, 258].map(u => ({ left, u, z: 40 })));   // between the two lamps
 
 const frame = art(W + BORDER * 2, H + BORDER * 2, (g, w, h) => {      // black wood, chipped, over a dark empty sheet
   R(g, '#0a090b', 0, 0, w, h); R(g, '#3a3238', 1, 1, w - 2, h - 2); R(g, '#6a5d62', 1, 1, w - 2); R(g, '#6a5d62', 9, h - 2, 5); R(g, '#0a090b', 31, 1, 3);

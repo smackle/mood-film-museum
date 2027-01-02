@@ -9,20 +9,32 @@ description: Rules for anything that moves, plays, is timed or can be switched o
 
 | Room | While she is away | When she comes back |
 |---|---|---|
-| Warm, Rainy, Cold | Nothing runs | Starts over, as if on a first visit |
+| Warm, Rainy, Cold, Backrooms | Nothing runs | Starts over, as if on a first visit |
 | Lobby | Nothing runs | Carries on from where it stopped |
 
 In the Cold room, for example, leaving mid-scene means the water is off, the blood and the masked figure are gone, and the twins are silent again.
 
-**Exception: hints and lines that show only once.** The shower's "Click to turn the shower on" sign goes away after its first use, and the twins ask "Are you lost?" only once. Neither comes back when the room resets, only when the page is reloaded. Do the same for new click hints: show them until first use, then keep only the hand cursor.
+**Exception: hints and lines that show only once.** The twins ask "Are you lost?" only once, and again only when the page is reloaded. Things to click have no dialog box at all, only the hand cursor: that is how the user wants the shower, the green box and the rocking chair.
+
+**The old woman** in the rocking chair at the center (`src/cold/sitter.js`) rocks steadily, facing right, and does not turn as the player walks around. A click within a few steps makes her spin round and part her hair from her skull, and flies come out; after 7 seconds she hides again.
+
+**The doll at center left** comes out after she has stayed there for 10 seconds, goes back in after 30, and comes out again after another 10 seconds nearby. There is no longer wait between visits, and it resets like everything else.
+
+**The green box in the front right corner** has no dialog box and does not blink: it only glows. Using the syringe makes the box disappear and turns her into a monster. Leaving the room undoes both: she is herself again everywhere else, and the box is back on the next visit.
+
+**The Backrooms** are behind the sink in the Cold room's shower. The sink is a secret: give it no hint, name tag or special cursor. Inside, the lights stay on for 40 seconds and go out for 12. In the dark the creature comes for her, and if it touches her she wakes up elsewhere in the room.
+
+**Smaller Cold room details** (wet footprints, writing on the steamed mirror, the countdown by the leg, wildflowers round the crown, slime and the cracked mirror as the monster) live in `src/cold/details.js`, and the props with a trick of their own (trolley, lift, toys, switches, dressing table, feast, pumpkin, lantern) in `src/cold/props.js`. Clicking the tall chair at the feast sits her down; any step stands her up. Each has its own `reset()`, which the room calls.
 
 ## How the code does it
 
 - `src/main.js` updates and draws only the current room. `enter(name)` sets `room.clock = 0` and calls `room.reset?.()` for every room except the lobby.
 - Take time only from the `t` passed to `anim`, `paintWalls`, `lights` and `air`, or from the `dt` passed to `update`. Anything drawn purely from `t` resets by itself.
-- Anything that remembers something between frames (on/off, phase, position, countdown, what has been said) needs a `reset()` that puts back **every** such value, except one-time flags such as `used` and `heard`. Call it from the room's own `reset()`, as `src/cold/room.js` does for `twins` and `shower`.
+- Anything that remembers something between frames (on/off, phase, position, countdown, what has been said) needs a `reset()` that puts back **every** such value, except one-time flags such as `heard`. Call it from the room's own `reset()`, as `src/cold/room.js` does for `twins` and `shower`.
 - Never use `setTimeout`, `setInterval`, `Date.now()`, `performance.now()` or CSS animations for room effects: they keep running after she leaves. The daily posters are the exception, because they follow the real date.
 - When one effect ends another, end them in one place. The shower's `clean()` clears the blood and stops the water together, 30 seconds after she steps out.
+- A room can change how she looks with `look()`, which returns a set of sprites (`hero`, `walk`, `blink`) or null for her normal self. It only applies while she is in that room.
+- Blink or flash less than three times a second.
 - Respect `calm` (reduced motion).
 
 ## For the user to try by hand
