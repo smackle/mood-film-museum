@@ -9,12 +9,16 @@
 <body>
   <h1>The Little Film Museum</h1>
   <div id="game" role="img" aria-label="Museum lobby. Move with the arrow keys or W A S D, or tap the floor."></div>
-  <p id="say" aria-live="polite">Walk with WASD or the arrow keys, or click the floor. Three doors wait at the back of the lobby.</p>
+  <p id="say" aria-live="polite">Walk with WASD or the arrow keys, or click the floor. Press E to use what is next to you. Three doors wait at the back of the lobby.</p>
   <p id="tag" hidden></p>
   <button id="fact" type="button" aria-live="polite" hidden><b></b><span></span></button>
   <canvas id="map" role="img" aria-label="Map of this room, with a red dot where you are" hidden></canvas>
   <p id="credit" hidden>Film posters and stills: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   <button id="map-button" type="button" aria-label="Room map" aria-keyshortcuts="M" aria-expanded="false" aria-controls="map" title="Map (M)" hidden>M</button>
+  <button id="sound-button" type="button" aria-label="Sound" aria-pressed="true" hidden>
+    <svg viewBox="0 0 14 14" width="28" height="28" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6z"/><path class="on" d="M9 5h1v4H9zM11 3h1v8h-1z"/><path class="off" d="M9 5h1v1H9zM12 5h1v1h-1zM10 6h2v2h-2zM9 8h1v1H9zM12 8h1v1h-1z"/></svg>
+  </button>
+  <aside id="song" aria-label="Now playing" hidden><b></b><span></span><small></small></aside>
   <section id="gate" hidden>
     <h2>Turn on hardware acceleration</h2>
     <p>The museum needs your graphics chip to run smoothly, and this browser isn't using it.</p>

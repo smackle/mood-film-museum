@@ -1,7 +1,7 @@
 // The Rainy room: quiet and sad, with grey daylight, rain on every window and a roof that leaks.
 // Each corner belongs to one film; its scene is in its own file.
 import { W, D, WALL, OX, OY, CW, CH, calm, iso, hash, useRoomSize } from '../core/iso.js';
-import { art, R, poly, box, put, outline, flip, onRight, onLeft } from '../core/pixels.js';
+import { art, R, poly, put, outline, flip, onRight, onLeft } from '../core/pixels.js';
 import { night, floor, mat, tallWall } from '../core/shell.js';
 import { createFurnisher, obstaclesOf } from '../core/furnish.js';
 import { sideRoom, frontWalls, onWall, pool, ripple, wallLamp } from '../core/side-room.js';
@@ -10,7 +10,10 @@ import { glow } from '../lobby/light.js';
 import { wallpaper, townWindow, seaWindow, GLASS } from './wall-art.js';
 import { hangSadStills } from './stills.js';
 import { easel, harpsichord } from './portrait.js';
+import { ROOM as SOUND } from './sounds.js';
 import { bench } from './bench.js';
+import { chair } from './chair.js';
+import { child } from './child.js';
 import { fireflies } from './fireflies.js';
 import { seaside } from './seaside.js';
 import { harbour } from './harbour.js';
@@ -56,12 +59,7 @@ const bucket = outline(art(18, 16, g => {
 }));
 
 function furnish({ thing }) {
-  const GREY = { t: '#8f9eb5', l: '#64748c', r: '#4e5c73' }, [dripX, dripY] = iso(...LEAK);
-  thing(1.9, 20.5, 1, 1, g => {                  // one empty chair, turned to the window
-    for (const [x, y] of [[1.9, 20.5], [2.75, 20.5], [1.9, 21.35], [2.75, 21.35]]) box(g, x, y, 0, .15, .15, 9, GREY);
-    box(g, 1.9, 20.5, 9, 1, 1, 3, GREY);
-    box(g, 2.75, 20.5, 12, .15, .15, 16, GREY); for (const z of [16, 23]) box(g, 2.77, 20.65, z, .1, .7, 4, GREY); box(g, 2.75, 21.35, 12, .15, .15, 16, GREY);       // an open back
-  });
+  const [dripX, dripY] = iso(...LEAK);
   thing(LEAK[0] - .4, LEAK[1] - .4, .8, .8, g => put(g, bucket, LEAK[0], LEAK[1] + .3), { raw: 1, anim(g, t) {
     if (calm) return;
     const k = t % 2.4 / 2.4;
@@ -91,7 +89,8 @@ export function createRainyRoom() {
   useRoomSize(...SIZE);
   const bg = art(CW, CH, paintRoom), furnisher = createFurnisher(bg, '#1c2638'), rain = createRain(), stills = hangSadStills();
   furnish(furnisher);
-  const music = harpsichord(), beach = seaside(), stool = bench(), scenes = [stool, music, easel(), fireflies(), beach, harbour(), maze(), hole()];
+  const beach = seaside(), stool = bench(), lookout = chair(), girl = child(), music = harpsichord(stool);
+  const scenes = [stool, lookout, music, easel(), fireflies(), girl, beach, harbour(), maze(), hole()];
   for (const s of scenes) s.build(bg.getContext('2d'), furnisher.thing);
   const first = (what, sx, sy) => { for (const s of scenes) { const r = s[what]?.(sx, sy); if (r) return r; } return null; };
   const lampLight = glow(44, '#ffd28a', .05), windowLight = glow(60, '#bcd6ff', .035);
@@ -99,7 +98,7 @@ export function createRainyRoom() {
   const panes = WINDOWS.map(([left, u, view]) => onWall(left, view, u, SILL, 30, 30));
 
   return sideRoom('Rainy', SIZE, {
-    bg, things: furnisher.things, obstacles: [...obstaclesOf(furnisher.things), ...stool.obstacles], rugs: RUGS,
+    bg, things: furnisher.things, obstacles: [...obstaclesOf(furnisher.things), ...stool.obstacles, ...lookout.obstacles], rugs: RUGS, pets: [girl.pet],
     hello: 'The Rainy room. It has been raining all day.',
     facts: scenes.flatMap(s => s.facts || []),
     reset() { rain.reset(); for (const s of scenes) s.reset(); },
@@ -109,7 +108,7 @@ export function createRainyRoom() {
       rain.update(dt, music.storm());
       return moved;
     },
-    look: stool.look,
+    look: () => stool.look() || lookout.look(), sound: SOUND,
     under: zoom => [stills.under(zoom), beach.under(zoom)],
     hover: (sx, sy) => first('hover', sx, sy) || stills.at(sx, sy),
     click: (sx, sy) => first('click', sx, sy) || false,

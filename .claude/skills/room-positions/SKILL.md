@@ -53,11 +53,11 @@ A quick guide only. Read the room's code before placing anything, and update thi
 |---|---|---|---|
 | origin | twins, just to the right | empty | umbrella stand, just to the right |
 | left bottom corner | boarded window with snow under it, leg in a missing wall panel, countdown and keys beside it, steel box with three switches | guitar poster | winter beach with waves, photo camera on a tripod on the sand, string of photos on the wall; red duffel coat just before it |
-| center left | two film stills, doll in the missing wall panel below them, shelf of broken toys towards the shower room | poster and window | two film stills; window and empty chair towards the left bottom corner |
-| front left corner | shower room, motel key cabinet just outside it | windows | easel with the portrait, stool with a book, sea windows |
+| center left | two film stills, doll in the missing wall panel below them, shelf of broken toys towards the shower room | poster and window | two film stills; window and a chair she can sit on towards the left bottom corner |
+| front left corner | shower room, motel key cabinet just outside it | windows | easel with Marianne painting beside it, stool with a book, sea windows |
 | front center | two film stills, lift with a floor dial to their right | poster, fireplace to its right | three film stills |
-| front right corner | white room with a mirror and the green box; dressing table, broken floor planks and the flower crown just before it | poster | grassy bank with shelter, pond, tin of fruit drops and fireflies; window |
-| center right | reception desk, room-service trolley, floor drain with the paper lantern | empty | fishing boat in icy water, chest with three photographs that turn round when clicked; leak and bucket towards the center |
+| front right corner | white room with a mirror and the green box; dressing table, broken floor planks and the flower crown just before it | poster | grassy bank with shelter, pond, tin of fruit drops, fireflies and a little girl playing; window |
+| center right | reception desk, room-service trolley, floor drain with the paper lantern | empty | fishing boat in icy water, with Lee smoking on it, chest with three photographs that turn round when clicked; leak and bucket towards the center |
 | right bottom corner | feast table | empty | board over a hole with a red whistle, candles |
 | bottom right | carved pumpkin | empty | chalk maze on the floor |
 | center | torn red rug with the old woman's rocking chair, candles at its corners | red rug | blue rug with the harpsichord and its bench |

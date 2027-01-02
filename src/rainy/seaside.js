@@ -5,10 +5,13 @@ import { art, R, disc, poly, put, outline, onLeft } from '../core/pixels.js';
 import { glow } from '../lobby/light.js';
 import { limb } from '../cold/panels.js';
 import { createPhotos, STRING } from './photos.js';
+import { sound } from '../core/sound.js';
+import { TUNES, shutter } from './sounds.js';
 import { bake, clickable } from './scene.js';
 
 const SHORE = 7, REACH = 6, WATER = 1.5;         // in tiles: how far the sand runs along the wall and out from it, and the sea's width
 const CAMERA = [3.9, 29.2], DEVELOP = 5, FLASH = .6, RED = '#d0483c';        // seconds a photo takes to develop, and the flash to fade
+const HEARD = 5.5, DYING = 3;                    // how many tiles from the camera the waves carry, and the seconds they take to die away
 
 export function seaside() {
   const photos = createPhotos();
@@ -36,13 +39,16 @@ export function seaside() {
   }));
   let taken = 0, age = DEVELOP;                  // photos on the string; seconds since the last one
   const use = clickable(CAMERA, (sx, sy) => Math.abs(sx - cx) < 11 && sy > cy - 42 && sy < cy + 4, () => {
-    if (age > 1) { taken = taken % photos.count + 1; age = 0; }                  // after the last, the string is cleared for a new film
+    if (age > 1) { taken = taken % photos.count + 1; age = 0; sound.once(shutter); sound.play(TUNES.beach); }                  // after the last, the string is cleared for a new film
   });
   return {
     hover: use.hover, click: use.click, under: photos.under,
     facts: [{ x: 1.3, y: 23.5, z: 56, r: 2, facts: ['A red duffel coat. There is a burnt-out sparkler in the pocket.'] }],
     reset() { taken = 0; age = DEVELOP; },
-    update(dt, me) { use.see(me); age = Math.min(DEVELOP, age + dt); },
+    update(dt, me) {
+      use.see(me); age = Math.min(DEVELOP, age + dt);
+      if (Math.hypot(me.x - CAMERA[0], me.y - CAMERA[1]) > HEARD) sound.stop(TUNES.beach, DYING);      // does nothing unless they are playing
+    },
     build(bg, thing) {
       poly(bg, [iso(0, D - SHORE), iso(REACH, D - SHORE), iso(REACH, D), iso(0, D)], (sx, sy) => {
         const [a, b] = unIso(sx + .5, sy + .5), out = Math.hypot(a / REACH, (D - b) / SHORE) + (hash(sx >> 2, sy >> 1) - .5) * .06;

@@ -5,6 +5,8 @@ import { art, R, box, outline, face } from '../core/pixels.js';
 import { pool } from '../core/side-room.js';
 import { glow } from '../lobby/light.js';
 import { limb } from '../cold/panels.js';
+import { sound } from '../core/sound.js';
+import { TUNES, clink } from './sounds.js';
 import { clickable, ease } from './scene.js';
 
 const BANK = [28, 4], POND = [27.1, 5.3], CRATE = [24.5, 6.6, .9, .9, 10];
@@ -42,6 +44,7 @@ export function fireflies() {
   let taken = 0, age = FLIGHT, rattle = 0, trust = 0;              // trust: how far they have come over to her, 0 to 1
   const use = clickable([x + w / 2, y + d / 2], (sx, sy) => Math.abs(sx - tx) < 13 && sy > ty - 25 && sy < ty + 16, () => {
     if (taken < SWEETS.length) { taken++; age = 0; } else rattle = SHAKE;
+    sound.once(clink); sound.play(TUNES.sweets);
   });
   return {
     hover: use.hover, click: use.click,
