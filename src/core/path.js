@@ -22,6 +22,7 @@ function search(player, to, obstacles, radius) {
   };
 
   const from = new Map(), queue = [];
+  const open = free(to);
   let best = null, bestDistance = Infinity;
   for (const y of [Math.floor(player.y / STEP), Math.ceil(player.y / STEP)])
     for (const x of [Math.floor(player.x / STEP), Math.ceil(player.x / STEP)]) {
@@ -31,6 +32,7 @@ function search(player, to, obstacles, radius) {
   for (let head = 0; head < queue.length; head++) {
     const i = queue[head], a = at(i), distance = Math.hypot(a.x - to.x, a.y - to.y);
     if (distance < bestDistance) { bestDistance = distance; best = i; }
+    if (open && distance < STEP && clear(a, to)) { best = i; break; }             // there already: no need to flood the rest
     for (const k of [1, -1, COLS, -COLS]) {
       const j = i + k, b = at(j);
       if (!from.has(j) && free(b) && clear(a, b)) { from.set(j, i); queue.push(j); }

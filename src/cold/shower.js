@@ -1,13 +1,13 @@
-// The shower room in the back corner, to the right of the left wall's stills. Click the tap to run the water. Step in while
+// The shower room in the front left corner (see the room-positions skill). Click the tap to run the water. Step in while
 // it runs, and someone in a mask comes running. Once she has been out for a while, the blood goes and the water stops.
 import { OX, OY, WALL, calm, iso, unIso, hash } from '../core/iso.js';
 import { art, R, poly, box, outline, flip, onLeft, onRight } from '../core/pixels.js';
 import { pool } from '../core/side-room.js';
 
-export const ROOM = [0, 0, 5.5, 6];             // tiled floor: x, y, width, depth in tiles
-const TRAY = { x: .25, y: 1.4, x2: 3.1, y2: 4.8 }, TAP = 3, HEAD = [1.3, TAP, 69], RAIL = 64;
-const WAIT = 1.6, SPEED = 7, STABS = 1.8, BLOOD_LASTS = 30, FADE = 3;                // seconds, and tiles a second
-const PATH = [[23.3, 1.5], [4.4, 1.5], [2.3, 2.2]];                                  // from the dark on the right, into the shower
+export const ROOM = [0, 0, 4.5, 4.5];            // tiled floor: x, y, width, depth in tiles
+const TRAY = { x: .25, y: .9, x2: 2.6, y2: 3.6 }, TAP = 2.25, HEAD = [1.15, TAP, 69], RAIL = 64;
+const WAIT = 1.6, SPEED = 9, STABS = 1.8, BLOOD_LASTS = 30, FADE = 3;                // seconds, and tiles a second
+const PATH = [[31.3, 7.2], [5, 4.2], [3.5, 2], [1.9, 1.6]];                         // from the dark on the right, into the shower
 
 // --- the room itself, painted once ---
 export function paintShower(g) {
@@ -31,7 +31,7 @@ export function paintShower(g) {
   R(g, '#3a4446', OX - 1, OY - WALL + 8, 2, WALL - 8);
   // Shower tray, drain, then the pipe with its tap and the head
   const tray = (o, c) => poly(g, [iso(TRAY.x + o, TRAY.y + o), iso(TRAY.x2 - o, TRAY.y + o), iso(TRAY.x2 - o, TRAY.y2 - o), iso(TRAY.x + o, TRAY.y2 - o)], c);
-  tray(0, '#c3cfcc'); tray(.16, '#5d6b6c'); tray(.24, '#83939280'); pool(g, '#1b2022', 1.7, 3.1, 4);
+  tray(0, '#c3cfcc'); tray(.16, '#5d6b6c'); tray(.24, '#83939280'); pool(g, '#1b2022', 1.4, 2.3, 3);
   const [px, py] = iso(0, TAP), [hx, hy] = iso(...HEAD);
   R(g, '#20262a', px + 1, py - 72, 4, 46); R(g, '#b9c8cc', px + 2, py - 72, 2, 46);
   for (let i = 0; i <= hx - px; i++) { R(g, '#20262a', px + 2 + i, py - 73 + (i >> 1), 1, 4); R(g, '#b9c8cc', px + 2 + i, py - 72 + (i >> 1), 1, 2); }
@@ -54,14 +54,23 @@ function figure(stride, arm, bob = 0) {
 const sides = a => [a, flip(a)];
 const RUN = [4, 1, -4, -1].map((s, i) => sides(figure(s, 'up', i % 2))), STAB = [sides(figure(2, 'up')), sides(figure(2, 'down'))];
 
-export function createShower(thing) {
-  let used = false;                              // she has worked the tap once, so it needs no sign from now on
+// The small sink, standing at tile x, y. Nothing says so, but clicking it leads to the Backrooms, where its twin leads back.
+const SINK = [3.45, .1];
+export function paintSink(g, x, y) {
+  box(g, x + .2, y + .15, 0, .4, .3, 14, { t: '#aebcb8', l: '#879795', r: '#6d7c7b' }); box(g, x, y, 14, .8, .6, 4, { t: '#d8e2de', l: '#aebcb8', r: '#879795' });
+  poly(g, [iso(x + .15, y + .12, 18), iso(x + .65, y + .12, 18), iso(x + .65, y + .46, 18), iso(x + .15, y + .46, 18)], '#59686a');
+}
+export const onSink = ([x, y], sx, sy) => { const [a, b] = iso(x + .4, y + .3); return Math.abs(sx - a) < 13 && sy > b - 27 && sy < b + 7; };
+
+// pets: the room's moving characters, which he joins while he is here
+export function createShower(thing, pets) {
+  let her = null;                                // where she is, for the sink
   let on = false, phase = 'idle', time = 0, leg = 0, walked = 0;
   let age = -1, out = 0;                         // seconds since the blood came (-1: none), and since she got out
-  const him = { x: 0, y: 0, img: null }, pets = [];
+  const him = { x: 0, y: 0, img: null };
   const bleeding = () => age < 0 ? 0 : Math.min(1, (BLOOD_LASTS - out) / FADE);
   const go = next => { phase = next; time = 0; };
-  const vanish = () => { pets.length = 0; go('idle'); };
+  const vanish = () => { const i = pets.indexOf(him); if (i >= 0) pets.splice(i, 1); go('idle'); };
   const clean = () => { on = false; age = -1; out = 0; };          // no blood, no water
 
   // Run along the path; true once at the end of it
@@ -75,8 +84,8 @@ export function createShower(thing) {
   }
 
   // A half wall, drawn low so she stays visible, and a small sink
-  thing(0, 5.9, 3.4, .25, g => { box(g, 0, 5.9, 0, 3.4, .25, 24, { t: '#c3cfcc', l: '#7b8b89', r: '#59686a' }); for (let i = 0; i < 6; i++) { const [a, b] = iso(i * .6 + .3, 6.15); R(g, '#59686a', a, b - 24, 1, 24); } });
-  thing(4.2, .1, .9, .7, g => { box(g, 4.45, .3, 0, .4, .35, 14, { t: '#aebcb8', l: '#879795', r: '#6d7c7b' }); box(g, 4.2, .1, 14, .9, .7, 5, { t: '#d8e2de', l: '#aebcb8', r: '#879795' }); poly(g, [iso(4.35, .25, 19), iso(4.95, .25, 19), iso(4.95, .65, 19), iso(4.35, .65, 19)], '#59686a'); });
+  thing(0, 4.4, 2.9, .2, g => { box(g, 0, 4.4, 0, 2.9, .2, 22, { t: '#c3cfcc', l: '#7b8b89', r: '#59686a' }); for (let i = 0; i < 5; i++) { const [a, b] = iso(i * .6 + .3, 4.6); R(g, '#59686a', a, b - 22, 1, 22); } });
+  thing(...SINK, .8, .6, g => paintSink(g, ...SINK));
 
   // The see-through curtain. It hangs on two sides; she can walk straight through it.
   const hang = (g, from, long, dx) => {
@@ -100,7 +109,7 @@ export function createShower(thing) {
       g.globalAlpha = red;
       for (let i = 0; i < 46; i++) {
         if (age < hash(i, 8) * STABS) continue;
-        const along = 6 + Math.floor((hash(i, 3) + hash(i, 4)) / 2 * 44), up = 14 + Math.floor(hash(i, 5) * 34), [a, b] = iso(TRAY.x2, TRAY.y), n = 1 + Math.floor(hash(i, 6) ** 3 * 4);
+        const along = 4 + Math.floor((hash(i, 3) + hash(i, 4)) / 2 * 35), up = 14 + Math.floor(hash(i, 5) * 34), [a, b] = iso(TRAY.x2, TRAY.y), n = 1 + Math.floor(hash(i, 6) ** 3 * 4);
         R(g, i % 4 ? '#a3151f' : '#d02a33', a - along, b + (along >> 1) - up, n, n);
         if (i % 5 === 0) R(g, '#a3151f', a - along, b + (along >> 1) - up, 1, Math.min(up - 3, 5 + Math.floor(hash(i, 9) * 14), 3 + Math.floor(age * 5)));
       }
@@ -110,16 +119,18 @@ export function createShower(thing) {
   thing(TRAY.x, TRAY.y2, TRAY.x2 - TRAY.x, .05, g => hang(g, [TRAY.x, TRAY.y2], Math.round((TRAY.x2 - TRAY.x) * 16), 1), open);
 
   const atTap = (sx, sy) => { const [x, y] = iso(0, TAP); return sx > x - 12 && sx < x + 32 && sy < y - 22 && sy > y - 84; };
-  const SIGN = { x: 0, y: TAP, z: 78, r: 5, text: 'Click to turn the shower on', hand: true };
 
   return {
-    pets,
-    names: () => used ? [] : [SIGN],
-    hover: (sx, sy) => !atTap(sx, sy) ? null : used ? { hand: true } : SIGN,
-    click(sx, sy) { if (atTap(sx, sy)) { on = !on; used = true; return true; } return false; },
+    hover: (sx, sy) => !atTap(sx, sy) ? null : { hand: true },
+    click(sx, sy) {
+      if (atTap(sx, sy)) { on = !on; return true; }
+      return her && her.x < ROOM[2] + .3 && her.y < ROOM[3] + .3 && onSink(SINK, sx, sy) ? 'backrooms' : false;   // only from inside the shower room
+    },
+    coming: () => phase !== 'idle',             // he is on his way, here, or leaving
     reset() { vanish(); clean(); },
 
     update(dt, me) {
+      her = me;
       const inside = me.x < TRAY.x2 && me.y > TRAY.y && me.y < TRAY.y2;
       time += dt;
       if (age >= 0) { age += dt; out = inside ? 0 : out + dt; if (out >= BLOOD_LASTS) clean(); }
@@ -144,10 +155,10 @@ export function createShower(thing) {
       const grow = (from, r) => Math.round(r * Math.min(1, Math.max(0, (age - from) / 2.2)));
       g.globalAlpha = red * .92;
       for (const [c, less] of [['#6d0d15', 0], ['#9c1620', 2]])
-        for (const [from, x, y, r] of [[0, 1.75, 3.1, 23], [.7, 3.3, 2.9, 17], [1.3, 3.9, 3.7, 13], [1.6, 4.3, 2.6, 14], [2.4, 5.1, 3.1, 9], [2.8, 5.3, 2.1, 6], [3.1, 4.7, 4.3, 6]]) { const n = grow(from, r) - less; if (n > 1) pool(g, c, x, y, n); }
-      if (grow(.7, 17) > 12) { const [a, b] = iso(3.4, 2.8); R(g, '#d5505a', a - 8, b - 3, 9); R(g, '#d5505a', a + 4, b + 1, 4); }
+        for (const [from, x, y, r] of [[0, 1.45, 2.3, 18], [.7, 2.8, 2.1, 14], [1.3, 3.3, 2.8, 11], [1.6, 3.6, 1.9, 11], [2.4, 4.1, 2.3, 7], [2.8, 4.2, 1.5, 5], [3.1, 3.8, 3.3, 5]]) { const n = grow(from, r) - less; if (n > 1) pool(g, c, x, y, n); }
+      if (grow(.7, 14) > 10) { const [a, b] = iso(2.9, 2); R(g, '#d5505a', a - 7, b - 3, 7); R(g, '#d5505a', a + 3, b + 1, 3); }
       for (let i = 0; i < 26; i++) if (age > hash(i, 18) * STABS) {                 // and up the wall
-        const along = Math.round((TAP - 1.2 + hash(i, 13) * 2.6) * 16), up = 28 + Math.floor(hash(i, 14) * 34), n = 1 + Math.floor(hash(i, 15) ** 2 * 3);
+        const along = Math.round((TAP - 1 + hash(i, 13) * 2) * 16), up = 28 + Math.floor(hash(i, 14) * 34), n = 1 + Math.floor(hash(i, 15) ** 2 * 3);
         R(g, '#a3151f', OX - along, OY + (along >> 1) - up, n, n + (i % 4 ? 0 : Math.min(12, Math.floor(age * 3))));
       }
       g.globalAlpha = 1;

@@ -2,7 +2,7 @@
 import { calm, iso } from '../core/iso.js';
 import { art, put, sprite } from '../core/pixels.js';
 
-const AT = [14.6, 21.2], NEAR = 3, AWAY = 5;     // where they stand; tiles she must be within, or have gone, for them to speak
+const AT = [18.6, 29.2], NEAR = 3, AWAY = 5;     // where they stand; tiles she must be within, or have gone, for them to speak
 const COLOURS = { h: '#4a3026', H: '#6d4a38', B: '#6f9fd0', s: '#ecd9cc', S: '#c9ab9f', e: '#1a1216', m: '#8d4f50', d: '#a9c4dc', D: '#7f9dba', w: '#f2f3ef', p: '#e2a0ae', P: '#b8707f', k: '#1a171b' };
 const GIRL = [
   '....hhhh....', '...hHhhHh...', '..hHhhhhHh..', '..Bhsssshh..', '..hsssssSh..', '..hsessesh..', '..hssssssh..', '..hhsmmShh..',

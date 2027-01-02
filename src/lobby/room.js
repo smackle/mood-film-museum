@@ -14,10 +14,13 @@ import { ROOM_OBSTACLES } from './collision-map.js';
 const CALCIFER = { text: 'Calcifer', x: 13.4, y: 1.1, z: 30, r: 2 };   // the fireplace
 const RING_TAG = { ...RING, z: RING.z - 3, below: true, text: 'The One Ring, from The Lord of the Rings' };
 
+const arrive = Object.fromEntries(DOORS.map(d => [d.name.toLowerCase(), [d.x, 1.5, 'front']]));   // back outside the door she used
+arrive.backrooms = arrive.cold;                  // the way in was behind that one
+
 export const lobby = {
   clock: 0, size: [17, 17], bg, things, obstacles: ROOM_OBSTACLES, rugs: RUGS,
   label: 'Museum lobby. Move with the arrow keys or W A S D, or tap the floor.',
-  arrive: Object.fromEntries(DOORS.map(d => [d.name.toLowerCase(), [d.x, 1.5, 'front']])),   // back outside the door she used
+  arrive,
   pets, update: updatePets,
   names: () => [CALCIFER, ...petNames()],        // shown when she is close by
   facts: [

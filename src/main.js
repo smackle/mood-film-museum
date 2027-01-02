@@ -9,6 +9,7 @@ import { lobby } from './lobby/room.js';
 import { createWarmRoom } from './warm/room.js';
 import { createRainyRoom } from './rainy/room.js';
 import { createColdRoom } from './cold/room.js';
+import { createBackrooms } from './backrooms/room.js';
 import { moveWithCollisions } from './core/collision.js';
 import { createRenderQueue } from './core/depth.js';
 import { createLayers } from './core/layers.js';
@@ -22,7 +23,8 @@ const view = document.getElementById('game'), say = document.getElementById('say
 const me = { x: 9.3, y: 14.4, dir: 'back', walk: 0, moving: false, radius: .24 };
 // Each room keeps its own clock, which stops while she is somewhere else. The lobby carries on from where it
 // stopped; every other room starts over each time she walks in.
-const rooms = { lobby }, create = { warm: createWarmRoom, rainy: createRainyRoom, cold: createColdRoom };
+const rooms = { lobby }, create = { warm: createWarmRoom, rainy: createRainyRoom, cold: createColdRoom, backrooms: createBackrooms };
+const heroine = { hero, walk, blink };           // how she looks, unless the room she is in changes her
 let room = lobby, leaving = null;    // leaving: the room she is on her way to
 const keys = new Set();
 let goal = null, path = [], near = null;
@@ -77,7 +79,9 @@ view.addEventListener('pointerleave', () => { mouse = null; });
 view.addEventListener('pointerdown', e => {
   if (leaving) return;
   const [sx, sy] = toRoom(e.clientX, e.clientY);
-  if (room.click?.(sx, sy)) return;              // something she can use from where she stands
+  const used = room.click?.(sx, sy);             // something she can use from where she stands, or the name of a room it leads to
+  if (Object.hasOwn(create, used)) { leaving = used; me.moving = false; }
+  if (used) return;
   const [x, y] = room.pick(sx, sy) || unIso(sx, sy);
   path = findPath(me, { x: Math.max(.35, Math.min(W - .35, x)), y: Math.max(.35, Math.min(D - .35, y)) }, room.obstacles); goal = path.shift() || null;
 });
@@ -110,7 +114,7 @@ function step(dt) {
     const mx = me.x - ox, my = me.y - oy;
     me.walk += Math.hypot((mx - my) * 16, (mx + my) * 8) / STRIDE * WALK_POSES;
   }
-  room.update(dt, me, room.clock);
+  if (room.update(dt, me, room.clock) === 'moved') { goal = null; path = []; camera.snap(me); }   // the room put her somewhere else
   near = room.doors.find(d => d.near(me)) || null;
   if (near) { say.hidden = false; if (say.textContent !== near.say) say.textContent = near.say; }
   camera.follow(me, dt);
@@ -139,9 +143,10 @@ function draw() {
   let g = back;
   for (const o of room.things) {
     if (o.cx < L + VW && o.cx + o.img.width > L && o.cy < T + VH && o.cy + o.img.height > T)
-      renderQueue.add(o, () => { g.drawImage(o.img, o.cx, o.cy); if (o.anim) o.anim(g, t); });
+      renderQueue.add(o, () => { g.globalAlpha = o.alpha ?? 1; g.drawImage(o.img, o.cx, o.cy); g.globalAlpha = 1; if (o.anim) o.anim(g, t); });
   }
-  const img = me.moving ? walk[me.dir][Math.floor(me.walk) % WALK_POSES] : !calm && t % 3.4 < .13 ? blink[me.dir] : hero[me.dir][0];
+  const look = room.look?.() || heroine;
+  const img = me.moving ? look.walk[me.dir][Math.floor(me.walk) % WALK_POSES] : !calm && t % 3.4 < .13 ? look.blink[me.dir] : look.hero[me.dir][0];
   renderQueue.add(footprint(me), () => { drawActor(layers.hero, img, [heroX, heroY]); g = front; });
   for (const p of room.pets) renderQueue.add(p.over || footprint(p), () => drawActor(g, p.img, iso(p.x, p.y, p.z), !p.z));
   renderQueue.render();
@@ -161,7 +166,7 @@ function talk() {
 
 if (hasHardwareAcceleration()) {
   mapButton.hidden = false;
-  // Only on localhost (npm run dev): /cold, /warm or /rainy after the address opens that room. The build leaves this out.
+  // Only on localhost (npm run dev): /cold, /warm, /rainy or /backrooms after the address opens that room. The build leaves this out.
   if (import.meta.env.DEV) {
     const name = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase();
     if (Object.hasOwn(create, name)) enter(name);
