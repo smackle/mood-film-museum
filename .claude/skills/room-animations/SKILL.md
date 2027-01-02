@@ -26,6 +26,8 @@ In the Cold room, for example, leaving mid-scene means the water is off, the blo
 
 **Smaller Cold room details** (wet footprints, writing on the steamed mirror, the countdown by the leg, wildflowers round the crown, slime and the cracked mirror as the monster) live in `src/cold/details.js`, and the props with a trick of their own (trolley, lift, toys, switches, dressing table, feast, pumpkin, lantern) in `src/cold/props.js`. Clicking the tall chair at the feast sits her down; any step stands her up. Each has its own `reset()`, which the room calls.
 
+**The Rainy room** gives each place to one film, in its own file in `src/rainy/`: the easel and the harpsichord (`portrait.js`), the fireflies (`fireflies.js`), the beach and its camera (`seaside.js`), the boat (`harbour.js`), and the maze and the board over the hole (`search.js`). Everything clickable uses `clickable()` from `scene.js`. Clicking the bench at the harpsichord (`bench.js`) sits her down; any step stands her up. The photos from the beach camera (`photos.js`) are painted once on the fine layer under the room, like the film stills. Five stills from a list of 40 hang each day. It is sad, not frightening, and brighter than the Cold room: no darkness round her, no scares.
+
 ## How the code does it
 
 - `src/main.js` updates and draws only the current room. `enter(name)` sets `room.clock = 0` and calls `room.reset?.()` for every room except the lobby.

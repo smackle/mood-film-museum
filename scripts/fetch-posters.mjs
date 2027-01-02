@@ -1,5 +1,5 @@
-// Saves a list of well-loved films and their posters to public/posters.json, and the Cold room's horror stills
-// to public/stills.json. Run it with: npm run posters
+// Saves a list of well-loved films and their posters to public/posters.json, the Cold room's horror stills to
+// public/stills.json and the Rainy room's sad ones to public/rainy-stills.json. Run it with: npm run posters
 // GitHub also runs it before each deploy, with the key from the repository's secrets.
 // The key is only used here. The game reads the saved list, so the key never reaches the website.
 import { writeFile } from 'node:fs/promises';
@@ -52,6 +52,49 @@ const HORROR = {
   493922: '/k7zVyMERxS5NDucr0kuzqlu0f4O.jpg',   // Hereditary
   530385: '/m1WuXdoEeINsGhHj6hS4jGYGwkm.jpg'    // Midsommar
 };
+// The Rainy room's films, in the same way. Five hang each day, so these 40 last eight days before any of them comes back.
+const SAD = {
+  38: '/8AE7M2lMsyvowfT36porzGtmOtI.jpg',       // Eternal Sunshine of the Spotless Mind
+  70: '/jruBJZOJCQAWWhJ20UbxPUpbXXT.jpg',       // Million Dollar Baby
+  80: '/vMI8oOEQbhaCQnBFM9mXvJGyEKc.jpg',       // Before Sunset
+  108: '/lNSgecOgRYGqRw8RyAl4KbczxDH.jpg',      // Three Colors: Blue
+  153: '/rNyd1KsZUUf8K4fk22FJ4MrLabV.jpg',      // Lost in Translation
+  423: '/dVr11o9or7AS8AMPfwjSpEU83iU.jpg',      // The Pianist
+  424: '/zb6fM1CX41D9rF9hdgclu0peUmy.jpg',      // Schindler's List
+  497: '/amZavErrjrdgDwhsIdpWxHNenIx.jpg',      // The Green Mile
+  582: '/gkQR0jC4EHDxD5X0n0Vdn5YT9ns.jpg',      // The Lives of Others
+  655: '/fWrq3u16gaBJ6nYNWcR3XaOhQPq.jpg',      // Paris, Texas
+  843: '/2USUGY484L6sUkjeD1Y0rG8uRC9.jpg',      // In the Mood for Love
+  1402: '/y0mCupd7Z2kZJj9qFuabC5RMAep.jpg',     // The Pursuit of Happyness
+  1443: '/6b6UpsOXmjO8mJKYsGTG9HW49CN.jpg',     // The Virgin Suicides
+  4347: '/prH7Lmo7V9GuMbhCaDCSa6kvZvs.jpg',     // Atonement
+  5156: '/cNASYs5so2myDIQO3IZF7xfzeEw.jpg',     // Bicycle Thieves
+  11104: '/u76U7t1v5pulSr8XOEZ4W41xN1x.jpg',    // Chungking Express
+  11216: '/LQbept4Ix8zlv1BtUhwSpOeImb.jpg',     // Cinema Paradiso
+  12477: '/dlC0ed9Ugh3FzydnkBtV5lRXUu4.jpg',    // Grave of the Fireflies
+  18148: '/sOgLjjfrI7v25KNtardkqQJXidp.jpg',    // Tokyo Story
+  28178: '/y6JA85N8DvoonwqDGWlgkr1jnU.jpg',     // Hachi: A Dog's Tale
+  46705: '/fkYbS0sHDNot8NgUh2SQmFGQGFN.jpg',    // Blue Valentine
+  49020: '/zaa2noUk2Dm6IgdTWWEe4WpL08o.jpg',    // Submarine
+  146233: '/yKsMvfVx8vrvAM6NQSTEX0rBmMK.jpg',   // Prisoners
+  152601: '/1YnZchmaGc8dchgRPDpR1KGrixA.jpg',   // Her
+  222935: '/AssO7nZGhtDx42A311q6fReqL1x.jpg',   // The Fault in Our Stars
+  258480: '/qw8VxM1IrtB3zArAPKboNGWzvaf.jpg',   // Carol
+  264644: '/8J26Cw50hW11dBJSKycQayOa2RZ.jpg',   // Room
+  313369: '/rVRtRE6HJ5xbdo5jd9aTT8tEVaF.jpg',   // La La Land
+  334541: '/fjk4eE8Ypke4YLv5A3ArDH4GzYH.jpg',   // Manchester by the Sea
+  372058: '/rjs5IfIv6Psl2YCSHKcluhTQGjJ.jpg',   // Your Name.
+  376867: '/A9KPbYTQvWsp51Lgz85ukVkFrKf.jpg',   // Moonlight
+  378064: '/q5HZvtyqG8Vz39Ee9uTQbLeEml.jpg',    // A Silent Voice
+  398818: '/4Xh2a1WeTp6b8Ksvug0pAMbX3dT.jpg',   // Call Me by Your Name
+  492188: '/4PCO7tewIGnE6ySjVf2DbJ3pjqq.jpg',   // Marriage Story
+  505192: '/k49RhOmaKfoybjR3vBSaOJrIGmc.jpg',   // Shoplifters
+  531428: '/foFq1RZWQIgFuCQ0nyYccywjFyX.jpg',   // Portrait of a Lady on Fire
+  581734: '/563sRDK3rZS31TXCdTY4lfcwrNK.jpg',   // Nomadland
+  600354: '/zfGmMLe7oqUTGfSzQqFkDzVBHl9.jpg',   // The Father
+  666277: '/mD4VxsG7vwBGN2SmuS0tHDEHrwA.jpg',   // Past Lives
+  965150: '/hhICjHximfBciqxX09d91GgghV8.jpg'    // Aftersun
+};
 const ROOT = new URL('../', import.meta.url);
 
 try { process.loadEnvFile(new URL('.env.local', ROOT)); } catch { /* the key may already be in the environment */ }
@@ -93,9 +136,9 @@ await run(async () => {
   await save('public/posters.json', films);
   return `Saved ${films.length} films to public/posters.json.`;
 });
-await run(async () => {
-  const films = Object.entries(HORROR), stills = [];
+for (const [chosen, file] of [[HORROR, 'public/stills.json'], [SAD, 'public/rainy-stills.json']]) await run(async () => {
+  const films = Object.entries(chosen), stills = [];
   while (films.length) stills.push(...await Promise.all(films.splice(0, 10).map(still)));   // a few at a time, to be polite
-  await save('public/stills.json', stills);
-  return `Saved ${stills.length} stills to public/stills.json.`;
+  await save(file, stills);
+  return `Saved ${stills.length} stills to ${file}.`;
 });

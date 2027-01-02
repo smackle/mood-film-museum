@@ -32,7 +32,7 @@ let goal = null, path = [], near = null;
 const camera = createCamera(), layers = createLayers(view), renderQueue = createRenderQueue();
 const mapButton = document.getElementById('map-button'), map = createMap(mapButton, document.getElementById('map'));
 const bubbles = createBubbles(document.getElementById('tag'), document.getElementById('fact'));
-let mouse = null;                                // where the mouse is over the game, in window px
+let mouse = null, pointing = false;              // where the mouse is over the game, in window px, and whether it shows a hand
 const resize = () => { camera.resize(me); layers.resize(camera); };
 addEventListener('resize', resize); resize();
 
@@ -147,7 +147,7 @@ function draw() {
   }
   const look = room.look?.() || heroine;
   const img = me.moving ? look.walk[me.dir][Math.floor(me.walk) % WALK_POSES] : !calm && t % 3.4 < .13 ? look.blink[me.dir] : look.hero[me.dir][0];
-  renderQueue.add(footprint(me), () => { drawActor(layers.hero, img, [heroX, heroY]); g = front; });
+  renderQueue.add(footprint(me), () => { drawActor(layers.hero, img, [heroX, heroY], !look.seated); g = front; });
   for (const p of room.pets) renderQueue.add(p.over || footprint(p), () => drawActor(g, p.img, iso(p.x, p.y, p.z), !p.z));
   renderQueue.render();
   layers.light(g => room.lights(g, t));
@@ -159,8 +159,10 @@ function draw() {
 }
 
 function talk() {
-  const hovered = mouse && room.hover(...toRoom(...mouse));
-  view.style.cursor = hovered?.hand ? 'pointer' : '';
+  const spot = mouse && toRoom(...mouse), hovered = spot && room.hover(...spot);
+  // A hand over anything to click, such as a door. Everywhere else, the floor included, the plain arrow.
+  const clickable = !leaving && !!spot && !!(hovered?.hand || room.pick(...spot));
+  if (clickable !== pointing) { pointing = clickable; view.style.cursor = clickable ? 'pointer' : ''; }
   bubbles.update({ names: room.names(), facts: room.facts, hovered, me, toScreen });
 }
 

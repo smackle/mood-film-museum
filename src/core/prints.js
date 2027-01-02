@@ -3,13 +3,13 @@
 import { OX, OY } from './iso.js';
 import { art, R, slant } from './pixels.js';
 
-const TEXEL = 2;                                 // screen pixels per picture pixel. Raise it for blockier pictures.
+const TEXEL = 2;                                 // screen pixels per picture pixel, unless a room asks for another. Higher is blockier.
 
 export const loadImage = src => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = src; });
 
 // spots: { left, u, z }, on the left or right wall. frame: flat art, whose edge is border px wide.
-// w, h: size of the picture. lamps: a glow and the points it shines from, if they light the pictures.
-export function createPrints({ spots, frame, border, w, h, lamps }) {
+// w, h: size of the picture. texel: see above. lamps: a glow and the points it shines from, if they light the pictures.
+export function createPrints({ spots, frame, border, w, h, lamps, texel = TEXEL }) {
   const { width, height } = frame, both = a => ({ left: slant(a, -1), right: slant(a, 1) });
   const frames = both(frame), holes = both(art(width, height, g => R(g, '#000', border, border, w, h)));
   // Bottom left corner of a hung frame, as in onLeft and onRight
@@ -18,21 +18,22 @@ export function createPrints({ spots, frame, border, w, h, lamps }) {
 
   return {
     // Frames without a picture yet show whatever the frame art has in the middle
-    draw(g, pictures) {
-      spots.forEach((s, i) => {
-        const side = s.left ? 'left' : 'right', [x, y] = corner(s), top = y - (s.left ? frames.left.height : height);
+    // n: how many hang, if not all of them
+    draw(g, pictures, n = spots.length) {
+      for (let i = 0; i < n; i++) {
+        const s = spots[i], side = s.left ? 'left' : 'right', [x, y] = corner(s), top = y - (s.left ? frames.left.height : height);
         g.drawImage(frames[side], x, top);
-        if (!pictures[i]) return;
+        if (!pictures[i]) continue;
         g.globalCompositeOperation = 'destination-out'; g.drawImage(holes[side], x, top);
         g.globalCompositeOperation = 'source-over';
-      });
+      }
     },
 
     under(pictures, zoom) {
       if (!pictures.length) return null;
       if (madeFrom === pictures && madeZoom === zoom) return made;
       madeFrom = pictures; madeZoom = zoom;
-      const k = zoom / TEXEL, at = spots.map(corner);              // k: fine pixels per room pixel
+      const k = zoom / texel, at = spots.map(corner);              // k: fine pixels per room pixel
       const left = Math.min(...at.map(s => s[0])), top = Math.min(...at.map(s => s[1])) - height - width;
       const right = Math.max(...at.map(s => s[0])) + width, bottom = Math.max(...at.map((s, i) => s[1] + (spots[i].left ? 0 : width / 2)));
       const cw = Math.ceil((right - left) * k), ch = Math.ceil((bottom - top) * k);
@@ -52,7 +53,7 @@ export function createPrints({ spots, frame, border, w, h, lamps }) {
         });
         const g = canvas.getContext('2d'); g.globalCompositeOperation = 'lighter'; g.drawImage(light, 0, 0);
       }
-      return made = { canvas, x: left, y: top, texel: TEXEL };
+      return made = { canvas, x: left, y: top, texel };
     },
 
     // The title of the picture at this point of the painted room, for the name tag

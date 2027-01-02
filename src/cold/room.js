@@ -6,7 +6,7 @@ import { createFurnisher, obstaclesOf } from '../core/furnish.js';
 import { sideRoom, frontWalls, onWall, wallLamp } from '../core/side-room.js';
 import { glow } from '../lobby/light.js';
 import { rotten, boarded, EYES } from './wall-art.js';
-import { loadStills, drawStills, stillPrints, stillAt } from './stills.js';
+import { hangHorrorStills } from './stills.js';
 import { createTwins } from './twins.js';
 import { createDoll, placeLeg } from './panels.js';
 import { ROOM as WHITE, paintWhiteRoom, createWhiteRoom } from './white-room.js';
@@ -93,7 +93,7 @@ export function createColdRoom() {
     trolley(), lift(), keys(), toys(), switches(timer), vanity(), table, pumpkin(shower), lantern(pets)];
   const first = (what, sx, sy) => { for (const d of details) { const r = d[what]?.(sx, sy); if (r) return r; } return null; };
   for (const d of details) d.build?.(bg.getContext('2d'), furnisher.thing);
-  loadStills();
+  const stills = hangHorrorStills();
   const lampLight = glow(34, '#ffb04a', .04), candleLight = glow(34, '#ff9a4a', .06), moonLight = glow(44, '#7fb0c8', .03), bathLight = glow(48, '#b8dce0', .03), gloom = dark();
   const fog = art(150, 34, (g, w, h) => { for (let i = 0; i < 5; i++) { g.globalAlpha = .035; for (let y = 0; y < h; y++) { const n = (w / 2 - i * 13) * Math.sqrt(Math.max(0, 1 - ((y - h / 2) / (h / 2 - i * 2.4)) ** 2)); if (n > 0) R(g, '#c4dce0', Math.round(w / 2 - n), y, Math.round(n * 2)); } } });
   const lamps = LAMPS.flatMap(u => [[OX + u, OY + (u >> 1) - 58], [OX - u, OY + (u >> 1) - 58]]), bath = iso(1.6, 2.2, 30);
@@ -114,12 +114,12 @@ export function createColdRoom() {
       for (const d of details) if (d.facts) facts.push(...d.facts);
       return moved;
     },
-    under: stillPrints, look: () => table.look(white.look()),
-    hover: (sx, sy) => shower.hover(sx, sy) || white.hover(sx, sy) || first('hover', sx, sy) || stillAt(sx, sy),
+    under: stills.under, look: () => table.look(white.look()),
+    hover: (sx, sy) => shower.hover(sx, sy) || white.hover(sx, sy) || first('hover', sx, sy) || stills.at(sx, sy),
     click: (sx, sy) => shower.click(sx, sy) || white.click(sx, sy) || first('click', sx, sy) || false,
 
     paintWalls(g, near, t) {
-      drawStills(g);
+      stills.draw(g);
       shower.paint(g); white.paint(g);
       for (const d of details) d.paint?.(g, t);
       if (calm) return;                          // now and then, eyes between the boards

@@ -20,7 +20,9 @@ export function createFurnisher(bg, shadow = '#2a1218') {
     const c = art(right - left, bottom - top, g => { g.translate(-left, -top); fn(g); g.setTransform(1, 0, 0, 1, 0, 0); });
     if (!o.raw) outline(c);
     if (!o.noShadow) { const b = bg.getContext('2d'); b.globalAlpha = .3; poly(b, [iso(x - .1, y), iso(x + w, y), iso(x + w, y + d + .3), iso(x - .1, y + d + .3)], shadow); b.globalAlpha = 1; }
-    things.push({ x, y, x2: x + w, y2: y + d, ...crop(c, left, top), solid: !o.soft, anim: o.anim });
+    const made = { x, y, x2: x + w, y2: y + d, ...crop(c, left, top), solid: !o.soft, anim: o.anim };
+    things.push(made);
+    return made;                                 // change its cx and cy to move the picture
   }
   return { things, thing };
 }
